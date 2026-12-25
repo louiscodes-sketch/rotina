@@ -1,32 +1,48 @@
 body {
   font-family: "Segoe UI", Roboto, sans-serif;
   background-color: #eef3f8;
-  color: #1d3875;
+  color: #1f2a44;
   max-width: 420px;
   margin: 0 auto;
   padding: 24px 16px;
 }
 
 .dias {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
 }
 
 button {
   font-family: inherit;
-  font-size: 18px;
+  font-size: 15px;
   color: inherit;
-  text-align: left;
-  padding: 16px;
+  padding: 12px 0;
   background-color: white;
   border: none;
-  border-left: 8px solid #f2a93b;
   border-radius: 6px;
   cursor: pointer;
 }
 
-button:hover {
+button.selecionado {
   background-color: #1f2a44;
   color: white;
 }
+
+section {
+  background-color: white;
+  border-left: 8px solid;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 10px;
+  min-height: 48px;
+}
+
+h3 {
+  margin: 0;
+}
+
+.manha { border-color: #f2a93b; }
+.tarde { border-color: #e8704a; }
+.noite { border-color: #3d4a7a; }
+.dia-todo { border-color: #3a9d8f; }
