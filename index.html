@@ -46,7 +46,28 @@
           <option value="noite">Noite</option><option value="dia-todo">Dia todo</option>
         </select>
       </label>
-      <label>Data <input type="date" id="data" required></label>
+      <label>Data (ou dia de início) <input type="date" id="data" required></label>
+      <label>Repetir
+        <select id="repetir">
+          <option value="nunca">Não repete (tarefa única)</option>
+          <option value="diaria">Todos os dias</option>
+          <option value="semanal">Em dias da semana</option>
+          <option value="intervalo">A cada X dias</option>
+        </select>
+      </label>
+      <!-- Só aparece em "Em dias da semana". value: 0=domingo, 1=segunda... -->
+      <fieldset id="campo-dias">
+        <legend>Quais dias?</legend>
+        <label><input type="checkbox" name="dia" value="1"> Seg</label>
+        <label><input type="checkbox" name="dia" value="2"> Ter</label>
+        <label><input type="checkbox" name="dia" value="3"> Qua</label>
+        <label><input type="checkbox" name="dia" value="4"> Qui</label>
+        <label><input type="checkbox" name="dia" value="5"> Sex</label>
+        <label><input type="checkbox" name="dia" value="6"> Sáb</label>
+        <label><input type="checkbox" name="dia" value="0"> Dom</label>
+      </fieldset>
+      <!-- Só aparece em "A cada X dias" -->
+      <label id="campo-intervalo">A cada quantos dias? <input type="number" id="intervalo" min="1" value="3"></label>
       <button class="principal">Salvar</button>
       <button type="button" id="cancelar">Cancelar</button>
     </form>

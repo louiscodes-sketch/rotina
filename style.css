@@ -68,3 +68,9 @@ dialog { border: none; border-radius: 10px; width: min(300px, 80vw); }
 label { display: block; margin-bottom: 10px; }
 input, select { width: 100%; box-sizing: border-box; border: 1px solid #c5cede; }
 #cancelar { width: 100%; background: #eef3f8; }
+
+/* Faz o "hidden" (escondido) valer mesmo em elementos com display */
+[hidden] { display: none !important; }
+fieldset { border: 1px solid #c5cede; border-radius: 6px; margin: 0 0 10px; }
+fieldset label { display: inline-block; margin: 4px 8px 4px 0; }
+fieldset input { width: auto; }
