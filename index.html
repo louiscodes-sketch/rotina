@@ -7,7 +7,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Minha Rotina</h1>
+  <header>
+    <h1>Minha Rotina</h1>
+    <div>
+      <button id="tema" aria-label="Alternar claro e escuro">🌙</button>
+      <button id="abrir-cores" aria-label="Personalizar cores">🎨</button>
+    </div>
+  </header>
 
   <!-- Topo do calendário: voltar, nome do mês, avançar -->
   <div class="mes">
@@ -73,6 +79,22 @@
     </form>
   </dialog>
 
+  <!-- Janela de cores: cada seletor muda uma parte do app -->
+  <dialog id="janela-cores">
+    <h3>Cores do modo <span id="nome-tema"></span></h3>
+    <label class="cor">Fundo <input type="color" data-cor="fundo"></label>
+    <label class="cor">Cartões <input type="color" data-cor="cartao"></label>
+    <label class="cor">Texto <input type="color" data-cor="texto"></label>
+    <label class="cor">Destaque <input type="color" data-cor="destaque"></label>
+    <label class="cor">Manhã <input type="color" data-cor="manha"></label>
+    <label class="cor">Tarde <input type="color" data-cor="tarde"></label>
+    <label class="cor">Noite <input type="color" data-cor="noite"></label>
+    <label class="cor">Dia todo <input type="color" data-cor="dia-todo"></label>
+    <button id="padrao">Restaurar padrão</button>
+    <button id="fechar-cores" class="principal">Fechar</button>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="tema.js"></script>
 </body>
 </html>

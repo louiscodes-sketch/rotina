@@ -1,7 +1,7 @@
 body {
   font-family: "Segoe UI", Roboto, sans-serif;
-  background: #eef3f8;
-  color: #1f2a44;
+  background: var(--fundo);
+  color: var(--texto);
   max-width: 420px;
   margin: 0 auto;
   padding: 16px;
@@ -14,7 +14,7 @@ button, input, select {
   padding: 10px;
   border: none;
   border-radius: 6px;
-  background: white;
+  background: var(--cartao);
 }
 button { cursor: pointer; }
 
@@ -32,31 +32,31 @@ h2::first-letter { text-transform: uppercase; }
   text-align: center;
 }
 .grade button { height: 44px; padding: 0; }
-.grade button.hoje { outline: 2px solid #f2a93b; }
-.grade button.selecionado { background: #1f2a44; color: white; }
+.grade button.hoje { outline: 2px solid var(--manha); }
+.grade button.selecionado { background: var(--destaque); color: var(--texto-destaque); }
 
 /* Bolinha nos dias que têm tarefa */
 .grade button.tem-tarefa::after {
   content: "•";
   display: block;
   line-height: 6px;
-  color: #e8704a;
+  color: var(--tarde);
 }
 
-.principal { width: 100%; background: #1f2a44; color: white; margin-bottom: 10px; }
+.principal { width: 100%; background: var(--destaque); color: var(--texto-destaque); margin-bottom: 10px; }
 
 /* Cartões dos períodos */
 section {
-  background: white;
+  background: var(--cartao);
   border-left: 8px solid;
   border-radius: 6px;
   padding: 12px 16px;
   margin-bottom: 10px;
 }
-.manha { border-color: #f2a93b; }
-.tarde { border-color: #e8704a; }
-.noite { border-color: #3d4a7a; }
-.dia-todo { border-color: #3a9d8f; }
+.manha { border-color: var(--manha); }
+.tarde { border-color: var(--tarde); }
+.noite { border-color: var(--noite); }
+.dia-todo { border-color: var(--dia-todo); }
 
 h3 { margin: 0; }
 ul { list-style: none; margin: 0; padding: 0; }
@@ -66,11 +66,19 @@ li small { display: block; opacity: 0.6; }
 /* Formulário */
 dialog { border: none; border-radius: 10px; width: min(300px, 80vw); }
 label { display: block; margin-bottom: 10px; }
-input, select { width: 100%; box-sizing: border-box; border: 1px solid #c5cede; }
-#cancelar { width: 100%; background: #eef3f8; }
+input, select { width: 100%; box-sizing: border-box; border: 1px solid #8886; }
+#cancelar { width: 100%; background: var(--fundo); }
 
 /* Faz o "hidden" (escondido) valer mesmo em elementos com display */
 [hidden] { display: none !important; }
-fieldset { border: 1px solid #c5cede; border-radius: 6px; margin: 0 0 10px; }
+fieldset { border: 1px solid #8886; border-radius: 6px; margin: 0 0 10px; }
 fieldset label { display: inline-block; margin: 4px 8px 4px 0; }
 fieldset input { width: auto; }
+
+/* Título à esquerda, botões de tema e cores à direita */
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+dialog { background: var(--cartao); color: var(--texto); }
+.cor { display: flex; justify-content: space-between; align-items: center; }
+.cor input { width: 56px; height: 36px; padding: 2px; }
+#padrao, #fechar-cores { width: 100%; }
+#padrao { background: var(--fundo); margin-bottom: 8px; }
