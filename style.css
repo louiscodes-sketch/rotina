@@ -124,3 +124,4 @@ h4 { margin: 14px 0 0; }
 #form-categoria input { margin: 12px 0 8px; }
 #lista-categorias:empty::after { content: "Nenhuma ainda"; opacity: 0.5; }
 #lista-categorias li { align-items: center; margin-top: 2px; }
+#restaurar-categorias { width: 100%; margin-top: 10px; background: var(--fundo); }

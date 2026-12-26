@@ -8,8 +8,9 @@ function salvar() {
 }
 
 // ===== CATEGORIAS (o usuário pode criar e excluir) =====
-let categorias = JSON.parse(localStorage.getItem("categorias")) ||
-  ["Estudos", "Exercícios", "Higiene", "Trabalho", "Lazer", "Compromissos", "Outros"];
+const CATEGORIAS_PADRAO = ["Estudos", "Exercícios", "Higiene", "Trabalho", "Lazer", "Compromissos", "Outros"];
+// slice() faz uma cópia, para a lista padrão nunca ser alterada
+let categorias = JSON.parse(localStorage.getItem("categorias")) || CATEGORIAS_PADRAO.slice();
 
 function salvarCategorias() {
   localStorage.setItem("categorias", JSON.stringify(categorias));
@@ -452,6 +453,20 @@ function desenharTodas() {
   });
 }
 
+// Devolve as categorias padrão que foram apagadas, sem mexer nas outras
+el("restaurar-categorias").addEventListener("click", function () {
+  const faltando = CATEGORIAS_PADRAO.filter(function (padrao) {
+    return !categorias.some(function (c) { return c.toLowerCase() === padrao.toLowerCase(); });
+  });
+  if (faltando.length === 0) {
+    alert("Todas as categorias padrão já estão na lista.");
+    return;
+  }
+  categorias = categorias.concat(faltando);
+  salvarCategorias();
+  desenharCategorias();
+});
+
 el("abrir-todas").addEventListener("click", function () {
   desenharTodas();
   el("janela-todas").showModal();
@@ -470,4 +485,4 @@ document.querySelectorAll("[data-fechar]").forEach(function (botao) {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 12";
+el("versao").textContent = "versão 13";
