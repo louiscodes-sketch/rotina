@@ -106,7 +106,7 @@ function desenharTarefas() {
     const apagar = document.createElement("button");
     texto.textContent = tarefa.titulo;
     categoria.textContent = tarefa.categoria + textoRepeticao(tarefa);
-    apagar.textContent = "✕";
+    apagar.textContent = "🗑️ Excluir";
     apagar.addEventListener("click", function () {
       const repete = textoRepeticao(tarefa) !== "";
       if (!confirm(repete ? "Ela se repete. Excluir de TODOS os dias?" : "Excluir esta tarefa?")) return;
@@ -115,20 +115,43 @@ function desenharTarefas() {
       salvar();
       desenharTela();
     });
+
     const editar = document.createElement("button");
-    editar.textContent = "⋮";
-    editar.setAttribute("aria-label", "Editar");
+    editar.textContent = "✏️ Editar";
     editar.addEventListener("click", function () {
       abrirFormulario(tarefa);
     });
 
-    const acoes = document.createElement("div"); // junta os dois botões à direita
-    acoes.append(editar, apagar);
+    // Menu com as duas opções; começa escondido
+    const menu = document.createElement("div");
+    menu.className = "menu";
+    menu.hidden = true;
+    menu.append(editar, apagar);
+
+    const pontos = document.createElement("button");
+    pontos.textContent = "⋮";
+    pontos.setAttribute("aria-label", "Opções da tarefa");
+    pontos.addEventListener("click", function (evento) {
+      evento.stopPropagation(); // este toque não deve chegar à página, que fecha os menus
+      const estavaFechado = menu.hidden;
+      fecharMenus();
+      menu.hidden = !estavaFechado;
+    });
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
+    acoes.append(pontos, menu);
     texto.append(categoria);
     item.append(texto, acoes);
     el(tarefa.periodo).append(item); // vai para a lista do período certo
   });
 }
+
+// Fecha qualquer menu aberto
+function fecharMenus() {
+  document.querySelectorAll(".menu").forEach(function (m) { m.hidden = true; });
+}
+document.addEventListener("click", fecharMenus); // tocar em qualquer lugar fecha
 
 function desenharTela() {
   desenharCalendario();

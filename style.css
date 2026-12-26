@@ -82,3 +82,18 @@ dialog { background: var(--cartao); color: var(--texto); }
 .cor input { width: 56px; height: 36px; padding: 2px; }
 #padrao, #fechar-cores { width: 100%; }
 #padrao { background: var(--fundo); margin-bottom: 8px; }
+
+/* Menu dos três pontos: flutua sem empurrar as tarefas */
+.acoes { position: relative; }
+.menu {
+  position: absolute;
+  right: 100%; /* abre à esquerda dos pontinhos */
+  top: 0;
+  z-index: 1;
+  min-width: 140px;
+  background: var(--cartao);
+  border: 1px solid #8886;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px #0004;
+}
+.menu button { display: block; width: 100%; text-align: left; }
