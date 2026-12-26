@@ -122,3 +122,5 @@ li.concluida { background: #2e9e5b22; border-radius: 8px; padding: 4px; }
 h4 { margin: 14px 0 0; }
 [data-fechar] { width: 100%; margin-top: 10px; background: var(--fundo); }
 #form-categoria input { margin: 12px 0 8px; }
+#lista-categorias:empty::after { content: "Nenhuma ainda"; opacity: 0.5; }
+#lista-categorias li { align-items: center; margin-top: 2px; }

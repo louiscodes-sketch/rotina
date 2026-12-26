@@ -91,24 +91,15 @@ function desenharCalendario() {
 }
 
 // ===== 4. TAREFAS DO DIA ESCOLHIDO =====
-// Botão ⋮ com Editar e Excluir (usado no dia e na lista geral)
-function criarMenu(tarefa) {
-  const apagar = document.createElement("button");
-  apagar.textContent = "🗑️ Excluir";
-  apagar.addEventListener("click", function () {
-    const repete = textoRepeticao(tarefa) !== "";
-    if (!confirm(repete ? "Ela se repete. Excluir de TODOS os dias?" : "Excluir esta tarefa?")) return;
-    // Mantém todas, menos a que tem este id
-    tarefas = tarefas.filter(function (t) { return t.id !== tarefa.id; });
-    salvar();
-    desenharTela();
-  });
-
+// Botão ⋮ com Editar e Excluir: serve para tarefas e categorias
+function menuDeOpcoes(rotulo, aoEditar, aoExcluir) {
   const editar = document.createElement("button");
   editar.textContent = "✏️ Editar";
-  editar.addEventListener("click", function () {
-    abrirFormulario(tarefa);
-  });
+  editar.addEventListener("click", aoEditar);
+
+  const apagar = document.createElement("button");
+  apagar.textContent = "🗑️ Excluir";
+  apagar.addEventListener("click", aoExcluir);
 
   // Menu com as duas opções; começa escondido
   const menu = document.createElement("div");
@@ -118,7 +109,7 @@ function criarMenu(tarefa) {
 
   const pontos = document.createElement("button");
   pontos.textContent = "⋮";
-  pontos.setAttribute("aria-label", "Opções da tarefa");
+  pontos.setAttribute("aria-label", rotulo);
   pontos.addEventListener("click", function (evento) {
     evento.stopPropagation(); // este toque não deve chegar à página, que fecha os menus
     const estavaFechado = menu.hidden;
@@ -130,6 +121,20 @@ function criarMenu(tarefa) {
   acoes.className = "acoes";
   acoes.append(pontos, menu);
   return acoes;
+}
+
+// O menu de uma tarefa
+function criarMenu(tarefa) {
+  return menuDeOpcoes("Opções da tarefa", function () {
+    abrirFormulario(tarefa);
+  }, function () {
+    const repete = textoRepeticao(tarefa) !== "";
+    if (!confirm(repete ? "Ela se repete. Excluir de TODOS os dias?" : "Excluir esta tarefa?")) return;
+    // Mantém todas, menos a que tem este id
+    tarefas = tarefas.filter(function (t) { return t.id !== tarefa.id; });
+    salvar();
+    desenharTela();
+  });
 }
 
 function desenharTarefas() {
@@ -154,7 +159,7 @@ function desenharTarefas() {
     const categoria = document.createElement("small");
     const nome = document.createElement("span");
     nome.textContent = tarefa.titulo;
-    categoria.textContent = tarefa.categoria + textoRepeticao(tarefa);
+    categoria.textContent = (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
     const acoes = criarMenu(tarefa);
     // ---- O que já foi feito NO DIA ESCOLHIDO (é o histórico) ----
     const tipo = tarefa.tipo || "simples"; // tarefas antigas são simples
@@ -348,32 +353,51 @@ function preencherCategorias() {
   categorias.forEach(function (nome) {
     el("categoria").append(new Option(nome));
   });
+  el("categoria").append(new Option("Sem categoria", ""));
 }
 
 function desenharCategorias() {
   el("lista-categorias").innerHTML = "";
   categorias.forEach(function (nome) {
     const item = document.createElement("li");
-    item.textContent = nome;
-    if (nome !== "Outros") { // "Outros" fica sempre, para receber tarefas
-      const apagar = document.createElement("button");
-      apagar.textContent = "🗑️";
-      apagar.setAttribute("aria-label", "Excluir " + nome);
-      apagar.addEventListener("click", function () {
-        if (!confirm("Excluir " + nome + "? As tarefas dela vão para Outros.")) return;
-        categorias = categorias.filter(function (c) { return c !== nome; });
-        tarefas.forEach(function (t) {
-          if (t.categoria === nome) t.categoria = "Outros";
-        });
-        salvarCategorias();
-        salvar();
-        desenharCategorias();
-        desenharTela();
-      });
-      item.append(apagar);
-    }
+    item.append(nome, menuDeOpcoes("Opções de " + nome, function () {
+      renomearCategoria(nome);
+    }, function () {
+      excluirCategoria(nome);
+    }));
     el("lista-categorias").append(item);
   });
+}
+
+function renomearCategoria(antigo) {
+  const novo = (prompt("Novo nome da categoria:", antigo) || "").trim();
+  if (!novo || novo === antigo) return; // cancelou ou não mudou nada
+  const repetida = categorias.some(function (c) {
+    return c !== antigo && c.toLowerCase() === novo.toLowerCase();
+  });
+  if (repetida) {
+    alert("Já existe uma categoria com esse nome.");
+    return;
+  }
+  categorias = categorias.map(function (c) { return c === antigo ? novo : c; });
+  trocarCategoria(antigo, novo);
+}
+
+function excluirCategoria(nome) {
+  if (!confirm("Excluir " + nome + "? As tarefas dela ficam sem categoria.")) return;
+  categorias = categorias.filter(function (c) { return c !== nome; });
+  trocarCategoria(nome, ""); // "" significa sem categoria
+}
+
+// Atualiza as tarefas que usavam a categoria, salva e redesenha
+function trocarCategoria(antiga, nova) {
+  tarefas.forEach(function (t) {
+    if (t.categoria === antiga) t.categoria = nova;
+  });
+  salvarCategorias();
+  salvar();
+  desenharCategorias();
+  desenharTela();
 }
 
 el("form-categoria").addEventListener("submit", function (evento) {
@@ -419,7 +443,7 @@ function desenharTodas() {
       situacao = estaFeita(tarefa, tarefa.data) ? " · ✅ Feita" : " · pendente";
     }
 
-    detalhe.textContent = tarefa.categoria + " · " + periodos[tarefa.periodo] + " · " +
+    detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
     texto.className = "texto";
     texto.append(tarefa.titulo, detalhe);
@@ -446,4 +470,4 @@ document.querySelectorAll("[data-fechar]").forEach(function (botao) {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 11";
+el("versao").textContent = "versão 12";
