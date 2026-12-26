@@ -83,7 +83,7 @@ function desenharCalendario() {
     const data = paraTexto(new Date(ano, mes, n));
     const botao = document.createElement("button");
     botao.textContent = n;
-    if (data === paraTexto(hoje)) botao.classList.add("hoje");
+    if (data === paraTexto(new Date())) botao.classList.add("hoje");
     if (data === diaEscolhido) botao.classList.add("selecionado");
     if (tarefas.some(function (t) { return aconteceEm(t, data); })) botao.classList.add("tem-tarefa");
     botao.addEventListener("click", function () {
@@ -317,16 +317,19 @@ function atualizarUnicas() {
 // Adapta as tarefas únicas que você já tinha salvas
 tarefas.forEach(function (t) {
   if (textoRepeticao(t)) return;
+  let antiga = false; // tinha dados no formato antigo?
   if (t.feitas && t.feitas[t.data] !== undefined) {
     t.feitas.unica = t.feitas[t.data];
     delete t.feitas[t.data];
-    if (estaFeita(t, t.data)) t.concluidaEm = t.data;
+    antiga = true;
   }
   if (t.tempos && t.tempos.unica === undefined) {
     const soma = Object.values(t.tempos).reduce(function (x, y) { return x + y; }, 0);
     t.tempos = { unica: soma };
+    antiga = true;
   }
   if (t.rodando) t.rodando.data = "unica";
+  if (antiga && estaFeita(t, t.data)) t.concluidaEm = t.data;
   salvar();
 });
 
@@ -749,12 +752,21 @@ el("hora").addEventListener("change", function () {
   el("periodo").value = h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite";
 });
 
-// Ao voltar para o app, redesenha (para atualizar o que ficou atrasado)
+// Ao voltar para o app, redesenha; se virou o dia, vai para o dia novo
+let ultimoDia = paraTexto(new Date());
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) desenharTela();
+  if (document.hidden) return;
+  const agora = paraTexto(new Date());
+  if (agora !== ultimoDia) {
+    ultimoDia = agora;
+    diaEscolhido = agora;
+    mesVisivel = new Date(agora + "T00:00");
+    mesVisivel.setDate(1);
+  }
+  desenharTela();
 });
 
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 19";
+el("versao").textContent = "versão 20";
