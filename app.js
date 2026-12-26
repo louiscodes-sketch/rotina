@@ -91,7 +91,7 @@ function desenharTarefas() {
     el(id).innerHTML = "";
   });
 
-    // Ordena por categoria, para as iguais ficarem juntas
+  // Ordena por categoria, para as iguais ficarem juntas
   const ordenadas = tarefas.slice().sort(function (a, b) {
     return a.categoria.localeCompare(b.categoria, "pt-BR");
   });
