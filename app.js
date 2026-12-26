@@ -210,6 +210,14 @@ function desenharTarefas() {
       });
     }
 
+    if (tarefa.nota) {
+      const nota = document.createElement("p");
+      nota.className = "nota";
+      nota.textContent = "📝 " + tarefa.nota;
+      texto.append(nota);
+    }
+    if (tarefa.cronometro) texto.append(criarCronometro(tarefa));
+
     if (concluida) { // marca a tarefa como feita
       item.classList.add("concluida");
       categoria.textContent += " · ✅ Feita";
@@ -226,6 +234,79 @@ function marcar(tarefa, valor) {
   salvar();
   desenharTela();
 }
+
+// ===== CRONÔMETRO =====
+// Guardamos a HORA em que começou: assim o tempo continua certo
+// mesmo se o celular pausar a página ou o app for fechado.
+function segundos(tarefa, data) {
+  let total = (tarefa.tempos || {})[data] || 0;
+  if (tarefa.rodando && tarefa.rodando.data === data) {
+    total += Math.floor((Date.now() - tarefa.rodando.inicio) / 1000);
+  }
+  return total;
+}
+
+// 3725 segundos vira "1:02:05"
+function formatar(s) {
+  const min = String(Math.floor(s / 60) % 60).padStart(2, "0");
+  const seg = String(s % 60).padStart(2, "0");
+  return Math.floor(s / 3600) + ":" + min + ":" + seg;
+}
+
+function textoTempo(tarefa, data) {
+  const s = segundos(tarefa, data);
+  if (!tarefa.meta) return "⏱️ " + formatar(s);
+  return "⏱️ " + formatar(s) + " de " + tarefa.meta + " min" + (s >= tarefa.meta * 60 ? " 🎯" : "");
+}
+
+function criarCronometro(tarefa) {
+  const ativo = Boolean(tarefa.rodando) && tarefa.rodando.data === diaEscolhido;
+  const area = document.createElement("div");
+  area.className = "cronometro";
+
+  const visor = document.createElement("span");
+  visor.textContent = textoTempo(tarefa, diaEscolhido);
+  if (ativo) {
+    visor.className = "rodando";
+    visor.dataset.id = tarefa.id;
+  }
+
+  const botao = document.createElement("button");
+  botao.textContent = ativo ? "⏸ Pausar" : "▶ Iniciar";
+  botao.addEventListener("click", function () {
+    // Se estava correndo (hoje ou outro dia), guarda o tempo e para
+    if (tarefa.rodando) {
+      const data = tarefa.rodando.data;
+      tarefa.tempos = tarefa.tempos || {};
+      tarefa.tempos[data] = segundos(tarefa, data);
+      delete tarefa.rodando;
+    }
+    if (!ativo) tarefa.rodando = { data: diaEscolhido, inicio: Date.now() };
+    salvar();
+    desenharTela();
+  });
+
+  const zerar = document.createElement("button");
+  zerar.textContent = "↺ Zerar";
+  zerar.addEventListener("click", function () {
+    if (!confirm("Zerar o tempo deste dia?")) return;
+    if (tarefa.tempos) delete tarefa.tempos[diaEscolhido];
+    if (ativo) delete tarefa.rodando;
+    salvar();
+    desenharTela();
+  });
+
+  area.append(visor, botao, zerar);
+  return area;
+}
+
+// A cada 1000 milissegundos, atualiza só os visores que estão correndo
+setInterval(function () {
+  document.querySelectorAll(".rodando").forEach(function (visor) {
+    const tarefa = tarefas.find(function (t) { return String(t.id) === visor.dataset.id; });
+    if (tarefa) visor.textContent = textoTempo(tarefa, diaEscolhido);
+  });
+}, 1000);
 
 // Fecha qualquer menu aberto
 function fecharMenus() {
@@ -262,6 +343,9 @@ function abrirFormulario(tarefa) {
     el("tipo").value = tarefa.tipo || "simples";
     el("vezes").value = tarefa.vezes || 3;
     el("itens").value = (tarefa.itens || []).join("\n");
+    el("nota").value = tarefa.nota || "";
+    el("cronometro").checked = Boolean(tarefa.cronometro);
+    el("meta").value = tarefa.meta || "";
     el("periodo").value = tarefa.periodo;
     el("repetir").value = tarefa.repetir || "nunca";
     el("intervalo").value = tarefa.intervalo || 3;
@@ -296,7 +380,11 @@ function mostrarCampos() {
   el("vezes").disabled = formato !== "vezes";
   el("campo-itens").hidden = formato !== "lista";
   el("itens").required = formato === "lista"; // lista precisa de pelo menos um item
+
+  el("campo-meta").hidden = !el("cronometro").checked;
+  el("meta").disabled = !el("cronometro").checked;
 }
+el("cronometro").addEventListener("change", mostrarCampos);
 el("tipo").addEventListener("change", mostrarCampos);
 el("repetir").addEventListener("change", mostrarCampos);
 
@@ -316,6 +404,9 @@ el("formulario").addEventListener("submit", function () {
   const tipo = el("tipo").value === "lista" && itens.length === 0 ? "simples" : el("tipo").value;
 
   const nova = {
+    nota: el("nota").value.trim(),
+    cronometro: el("cronometro").checked,
+    meta: Number(el("meta").value) || 0, // 0 = sem meta
     tipo: tipo,
     vezes: Math.max(2, Number(el("vezes").value) || 2),
     itens: itens,
@@ -446,6 +537,13 @@ function desenharTodas() {
 
     detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
+    if (tarefa.cronometro) { // soma o tempo de todos os dias
+      const datas = Object.keys(tarefa.tempos || {});
+      if (tarefa.rodando && !datas.includes(tarefa.rodando.data)) datas.push(tarefa.rodando.data);
+      const total = datas.reduce(function (soma, d) { return soma + segundos(tarefa, d); }, 0);
+      detalhe.textContent += " · ⏱️ total " + formatar(total);
+    }
+    if (tarefa.nota) detalhe.textContent += " · 📝 " + tarefa.nota;
     texto.className = "texto";
     texto.append(tarefa.titulo, detalhe);
     item.append(texto, criarMenu(tarefa));
@@ -485,4 +583,4 @@ document.querySelectorAll("[data-fechar]").forEach(function (botao) {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 13";
+el("versao").textContent = "versão 14";

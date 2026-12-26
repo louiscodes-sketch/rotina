@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <header>
@@ -85,6 +85,9 @@
       </fieldset>
       <!-- Só aparece em "A cada X dias" -->
       <label id="campo-intervalo">A cada quantos dias? <input type="number" id="intervalo" min="1" value="3"></label>
+      <label>Nota (opcional) <textarea id="nota" rows="2"></textarea></label>
+      <label class="marcar"><input type="checkbox" id="cronometro"> ⏱️ Marcar o tempo gasto</label>
+      <label id="campo-meta" hidden>Meta em minutos (opcional) <input type="number" id="meta" min="1"></label>
       <button class="principal">Salvar</button>
       <button type="button" id="cancelar">Cancelar</button>
     </form>
@@ -127,7 +130,7 @@
 
   <footer id="versao"></footer>
 
-  <script src="app.js?v=13"></script>
-  <script src="tema.js?v=13"></script>
+  <script src="app.js?v=14"></script>
+  <script src="tema.js?v=14"></script>
 </body>
 </html>
