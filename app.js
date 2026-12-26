@@ -183,12 +183,17 @@ function desenharTarefas() {
           const outros = marcados.filter(function (i) { return i !== atividade; });
           marcar(tarefa, caixa.checked ? outros.concat(atividade) : outros);
         });
-        linha.append(caixa, atividade);
+        const rotulo = document.createElement("span");
+        rotulo.textContent = atividade;
+        linha.append(caixa, rotulo);
         texto.append(linha);
       });
     }
 
-    if (concluida) item.classList.add("concluida");
+    if (concluida) { // marca a tarefa como feita
+      item.classList.add("concluida");
+      categoria.textContent += " · ✅ Feita";
+    }
     item.append(feito, texto, acoes);
     el(tarefa.periodo).append(item); // vai para a lista do período certo
   });
@@ -322,3 +327,6 @@ el("formulario").addEventListener("submit", function () {
 });
 
 desenharTela(); // desenha tudo quando o app abre
+
+// Se aparecer no rodapé, o app.js novo está funcionando
+el("versao").textContent = "versão 10";

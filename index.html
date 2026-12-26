@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <header>
@@ -47,8 +47,8 @@
           <option value="lista">Lista de atividades</option>
         </select>
       </label>
-      <label id="campo-vezes">Quantas vezes por dia? <input type="number" id="vezes" min="2" value="3"></label>
-      <label id="campo-itens">Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
+      <label id="campo-vezes" hidden>Quantas vezes por dia? <input type="number" id="vezes" min="2" value="3"></label>
+      <label id="campo-itens" hidden>Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
       <label>Categoria
         <select id="categoria">
           <option>Estudos</option><option>Exercícios</option><option>Higiene</option>
@@ -103,7 +103,9 @@
     <button id="fechar-cores" class="principal">Fechar</button>
   </dialog>
 
-  <script src="app.js"></script>
-  <script src="tema.js"></script>
+  <footer id="versao"></footer>
+
+  <script src="app.js?v=10"></script>
+  <script src="tema.js?v=10"></script>
 </body>
 </html>

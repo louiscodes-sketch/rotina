@@ -107,3 +107,9 @@ li { align-items: flex-start; gap: 8px; }
 .item-lista input { width: auto; margin-right: 8px; }
 textarea { font: inherit; color: inherit; background: var(--cartao); border: 1px solid #8886;
   border-radius: 6px; padding: 10px; width: 100%; box-sizing: border-box; }
+
+/* Tarefa feita: botão verde, fundo esverdeado e item riscado */
+li.concluida { background: #2e9e5b22; border-radius: 8px; padding: 4px; }
+.concluida .feito { background: #2e9e5b; border-color: #2e9e5b; color: white; }
+.item-lista input:checked + span { text-decoration: line-through; opacity: 0.6; }
+#versao { text-align: center; font-size: 13px; opacity: 0.5; }
