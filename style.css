@@ -113,3 +113,12 @@ li.concluida { background: #2e9e5b22; border-radius: 8px; padding: 4px; }
 .concluida .feito { background: #2e9e5b; border-color: #2e9e5b; color: white; }
 .item-lista input:checked + span { text-decoration: line-through; opacity: 0.6; }
 #versao { text-align: center; font-size: 13px; opacity: 0.5; }
+
+/* Atalhos, categorias e lista de todas as tarefas */
+.atalhos { display: flex; gap: 8px; }
+.atalhos button { flex: 1; }
+#janela-todas { width: min(380px, 85vw); max-height: 85vh; }
+#janela-todas ul:empty::after { content: "Nenhuma ainda"; opacity: 0.5; }
+h4 { margin: 14px 0 0; }
+[data-fechar] { width: 100%; margin-top: 10px; background: var(--fundo); }
+#form-categoria input { margin: 12px 0 8px; }

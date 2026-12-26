@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <header>
@@ -14,6 +14,11 @@
       <button id="abrir-cores" aria-label="Personalizar cores">🎨</button>
     </div>
   </header>
+
+  <nav class="atalhos">
+    <button id="abrir-todas">📋 Todas as tarefas</button>
+    <button id="abrir-categorias">🏷️ Categorias</button>
+  </nav>
 
   <!-- Topo do calendário: voltar, nome do mês, avançar -->
   <div class="mes">
@@ -50,10 +55,7 @@
       <label id="campo-vezes" hidden>Quantas vezes por dia? <input type="number" id="vezes" min="2" value="3"></label>
       <label id="campo-itens" hidden>Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
       <label>Categoria
-        <select id="categoria">
-          <option>Estudos</option><option>Exercícios</option><option>Higiene</option>
-          <option>Trabalho</option><option>Lazer</option><option>Compromissos</option><option>Outros</option>
-        </select>
+        <select id="categoria"></select>
       </label>
       <label>Período
         <select id="periodo">
@@ -103,9 +105,28 @@
     <button id="fechar-cores" class="principal">Fechar</button>
   </dialog>
 
+  <dialog id="janela-categorias">
+    <h3>Categorias</h3>
+    <ul id="lista-categorias"></ul>
+    <form id="form-categoria">
+      <input id="nova-categoria" placeholder="Nova categoria" maxlength="30" required>
+      <button class="principal">Adicionar</button>
+    </form>
+    <button data-fechar>Fechar</button>
+  </dialog>
+
+  <dialog id="janela-todas">
+    <h3>Todas as tarefas</h3>
+    <h4>🔁 Recorrentes</h4>
+    <ul id="lista-recorrentes"></ul>
+    <h4>📌 Únicas</h4>
+    <ul id="lista-unicas"></ul>
+    <button data-fechar>Fechar</button>
+  </dialog>
+
   <footer id="versao"></footer>
 
-  <script src="app.js?v=10"></script>
-  <script src="tema.js?v=10"></script>
+  <script src="app.js?v=11"></script>
+  <script src="tema.js?v=11"></script>
 </body>
 </html>
