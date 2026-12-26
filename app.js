@@ -149,7 +149,8 @@ function desenharTarefas() {
 
   // Ordena por categoria, para as iguais ficarem juntas
   const ordenadas = tarefas.slice().sort(function (a, b) {
-    return a.categoria.localeCompare(b.categoria, "pt-BR");
+    // Mesma categoria junta; dentro dela, pelo horário (sem horário vai por último)
+    return a.categoria.localeCompare(b.categoria, "pt-BR") || (a.hora || "99").localeCompare(b.hora || "99");
   });
 
   ordenadas.forEach(function (tarefa) {
@@ -160,7 +161,7 @@ function desenharTarefas() {
     const categoria = document.createElement("small");
     const nome = document.createElement("span");
     nome.textContent = tarefa.titulo;
-    categoria.textContent = (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
+    categoria.textContent = (tarefa.hora ? "🕒 " + tarefa.hora + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
     const acoes = criarMenu(tarefa);
     // ---- O que já foi feito NO DIA ESCOLHIDO (é o histórico) ----
     const tipo = tarefa.tipo || "simples"; // tarefas antigas são simples
@@ -174,6 +175,13 @@ function desenharTarefas() {
     }
     const porTempo = metaAtingida(tarefa, diaEscolhido);
     const concluida = porTempo || feitos === total;
+
+    // Atrasada: tem horário, esse momento já passou e não foi concluída
+    const atrasada = Boolean(tarefa.hora) && !concluida && new Date(diaEscolhido + "T" + tarefa.hora) < new Date();
+    if (atrasada) {
+      item.classList.add("atrasada");
+      categoria.textContent += " · ⏰ Atrasada";
+    }
 
     // Botão redondo: ○ simples, 1/3 com contagem, ✓ concluída
     const feito = document.createElement("button");
@@ -424,6 +432,7 @@ function abrirFormulario(tarefa) {
     el("cronometro").checked = Boolean(tarefa.cronometro);
     el("meta").value = tarefa.meta || "";
     el("periodo").value = tarefa.periodo;
+    el("hora").value = tarefa.hora || "";
     el("repetir").value = tarefa.repetir || "nunca";
     el("intervalo").value = tarefa.intervalo || 3;
     if (tarefa.repetir === "semanal") { // marca os dias que já estavam marcados
@@ -491,6 +500,7 @@ el("formulario").addEventListener("submit", function () {
     titulo: el("texto").value,
     categoria: el("categoria").value,
     periodo: el("periodo").value,
+    hora: el("hora").value,
     data: data,
     repetir: el("repetir").value,
     dias: dias,
@@ -620,7 +630,7 @@ function desenharTodas() {
       situacao = estaFeita(tarefa, tarefa.data) ? " · ✅ Feita" : " · pendente";
     }
 
-    detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + " · " +
+    detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (tarefa.hora ? " às " + tarefa.hora : "") + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
     if (tarefa.cronometro) { // soma o tempo de todos os dias
       const datas = Object.keys(tarefa.tempos || {});
@@ -666,7 +676,19 @@ document.querySelectorAll("[data-fechar]").forEach(function (botao) {
   botao.addEventListener("click", function () { botao.closest("dialog").close(); });
 });
 
+// Ao escolher o horário, o período é ajustado sozinho
+el("hora").addEventListener("change", function () {
+  if (!el("hora").value) return;
+  const h = Number(el("hora").value.split(":")[0]); // "14:30" vira 14
+  el("periodo").value = h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite";
+});
+
+// Ao voltar para o app, redesenha (para atualizar o que ficou atrasado)
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) desenharTela();
+});
+
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 16";
+el("versao").textContent = "versão 17";
