@@ -20,6 +20,7 @@ function paraTexto(d) {
   return d.getFullYear() + "-" + mes + "-" + dia;
 }
 
+let editando = null; // id da tarefa em edição (null = criando uma nova)
 const hoje = new Date();
 let diaEscolhido = paraTexto(hoje);
 let mesVisivel = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -114,8 +115,17 @@ function desenharTarefas() {
       salvar();
       desenharTela();
     });
+    const editar = document.createElement("button");
+    editar.textContent = "⋮";
+    editar.setAttribute("aria-label", "Editar");
+    editar.addEventListener("click", function () {
+      abrirFormulario(tarefa);
+    });
+
+    const acoes = document.createElement("div"); // junta os dois botões à direita
+    acoes.append(editar, apagar);
     texto.append(categoria);
-    item.append(texto, apagar);
+    item.append(texto, acoes);
     el(tarefa.periodo).append(item); // vai para a lista do período certo
   });
 }
@@ -136,11 +146,30 @@ el("proximo").addEventListener("click", function () {
   desenharCalendario();
 });
 
-el("nova").addEventListener("click", function () {
-  el("formulario").reset();        // limpa o que foi digitado antes
-  el("data").value = diaEscolhido; // já vem com o dia escolhido
+// Abre o formulário: vazio para criar, ou preenchido para editar
+function abrirFormulario(tarefa) {
+  el("formulario").reset(); // limpa o que havia antes
+  editando = tarefa ? tarefa.id : null;
+  el("data").value = tarefa ? tarefa.data : diaEscolhido;
+  if (tarefa) {
+    el("texto").value = tarefa.titulo;
+    el("categoria").value = tarefa.categoria;
+    el("periodo").value = tarefa.periodo;
+    el("repetir").value = tarefa.repetir || "nunca";
+    el("intervalo").value = tarefa.intervalo || 3;
+    if (tarefa.repetir === "semanal") { // marca os dias que já estavam marcados
+      document.querySelectorAll("[name=dia]").forEach(function (caixa) {
+        caixa.checked = tarefa.dias.includes(Number(caixa.value));
+      });
+    }
+  }
+  document.querySelector("#formulario .principal").textContent = tarefa ? "Salvar alterações" : "Salvar";
   mostrarCampos();
-  el("janela").showModal();        // abre a janela
+  el("janela").showModal(); // abre a janela
+}
+
+el("nova").addEventListener("click", function () {
+  abrirFormulario(null);
 });
 
 el("cancelar").addEventListener("click", function () {
@@ -168,7 +197,7 @@ el("formulario").addEventListener("submit", function () {
   if (dias.length === 0) dias.push(new Date(data + "T00:00").getDay());
 
   const nova = {
-    id: Date.now(), // número diferente para cada tarefa
+    id: editando !== null ? editando : Date.now(), // ao editar, mantém o mesmo número
     titulo: el("texto").value,
     categoria: el("categoria").value,
     periodo: el("periodo").value,
@@ -177,14 +206,23 @@ el("formulario").addEventListener("submit", function () {
     dias: dias,
     intervalo: Math.max(1, Number(el("intervalo").value) || 1) // nunca menor que 1
   };
-  tarefas.push(nova);
+  if (editando !== null) {
+    // Troca só a tarefa com este id; as outras continuam iguais
+    tarefas = tarefas.map(function (t) {
+      return t.id === editando ? Object.assign({}, t, nova) : t;
+    });
+  } else {
+    tarefas.push(nova);
+  }
   salvar();
 
-  // Pula para o primeiro dia em que a tarefa acontece
-  const d = new Date(data + "T00:00");
-  while (!aconteceEm(nova, paraTexto(d))) d.setDate(d.getDate() + 1);
-  diaEscolhido = paraTexto(d);
-  mesVisivel = new Date(d.getFullYear(), d.getMonth(), 1);
+  // Se a tarefa não cai no dia que está na tela, vai para o primeiro dia dela
+  if (!aconteceEm(nova, diaEscolhido)) {
+    const d = new Date(data + "T00:00");
+    while (!aconteceEm(nova, paraTexto(d))) d.setDate(d.getDate() + 1);
+    diaEscolhido = paraTexto(d);
+    mesVisivel = new Date(d.getFullYear(), d.getMonth(), 1);
+  }
   desenharTela();
 });
 
