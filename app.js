@@ -91,7 +91,12 @@ function desenharTarefas() {
     el(id).innerHTML = "";
   });
 
-  tarefas.forEach(function (tarefa) {
+    // Ordena por categoria, para as iguais ficarem juntas
+  const ordenadas = tarefas.slice().sort(function (a, b) {
+    return a.categoria.localeCompare(b.categoria, "pt-BR");
+  });
+
+  ordenadas.forEach(function (tarefa) {
     if (!aconteceEm(tarefa, diaEscolhido)) return; // pula as que não são deste dia
 
     const item = document.createElement("li");
