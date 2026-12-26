@@ -1,48 +1,70 @@
 body {
   font-family: "Segoe UI", Roboto, sans-serif;
-  background-color: #eef3f8;
+  background: #eef3f8;
   color: #1f2a44;
   max-width: 420px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 16px;
 }
 
-.dias {
+/* Aparência comum a botões e campos */
+button, input, select {
+  font: inherit;
+  color: inherit;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: white;
+}
+button { cursor: pointer; }
+
+/* Deixa maiúscula a primeira letra do mês e do dia */
+h2::first-letter { text-transform: uppercase; }
+
+/* Setas nas pontas e nome do mês no meio */
+.mes { display: flex; justify-content: space-between; align-items: center; }
+
+/* Sete colunas iguais, uma para cada dia da semana */
+.grade {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
+  text-align: center;
+}
+.grade button { height: 44px; padding: 0; }
+.grade button.hoje { outline: 2px solid #f2a93b; }
+.grade button.selecionado { background: #1f2a44; color: white; }
+
+/* Bolinha nos dias que têm tarefa */
+.grade button.tem-tarefa::after {
+  content: "•";
+  display: block;
+  line-height: 6px;
+  color: #e8704a;
 }
 
-button {
-  font-family: inherit;
-  font-size: 15px;
-  color: inherit;
-  padding: 12px 0;
-  background-color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
+.principal { width: 100%; background: #1f2a44; color: white; margin-bottom: 10px; }
 
-button.selecionado {
-  background-color: #1f2a44;
-  color: white;
-}
-
+/* Cartões dos períodos */
 section {
-  background-color: white;
+  background: white;
   border-left: 8px solid;
   border-radius: 6px;
-  padding: 16px;
+  padding: 12px 16px;
   margin-bottom: 10px;
-  min-height: 48px;
 }
-
-h3 {
-  margin: 0;
-}
-
 .manha { border-color: #f2a93b; }
 .tarde { border-color: #e8704a; }
 .noite { border-color: #3d4a7a; }
 .dia-todo { border-color: #3a9d8f; }
+
+h3 { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+li small { display: block; opacity: 0.6; }
+
+/* Formulário */
+dialog { border: none; border-radius: 10px; width: min(300px, 80vw); }
+label { display: block; margin-bottom: 10px; }
+input, select { width: 100%; box-sizing: border-box; border: 1px solid #c5cede; }
+#cancelar { width: 100%; background: #eef3f8; }

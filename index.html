@@ -9,30 +9,48 @@
 <body>
   <h1>Minha Rotina</h1>
 
-  <div class="dias">
-    <button data-nome="Segunda-feira">Seg</button>
-    <button data-nome="Terça-feira">Ter</button>
-    <button data-nome="Quarta-feira">Qua</button>
-    <button data-nome="Quinta-feira">Qui</button>
-    <button data-nome="Sexta-feira">Sex</button>
-    <button data-nome="Sábado">Sáb</button>
-    <button data-nome="Domingo">Dom</button>
+  <!-- Topo do calendário: voltar, nome do mês, avançar -->
+  <div class="mes">
+    <button id="anterior" aria-label="Mês anterior">‹</button>
+    <h2 id="nome-mes"></h2>
+    <button id="proximo" aria-label="Próximo mês">›</button>
   </div>
+  <div class="grade">
+    <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+  </div>
+  <!-- Vazio de propósito: o JavaScript cria os dias de cada mês -->
+  <div class="grade" id="calendario"></div>
 
   <h2 id="titulo-dia"></h2>
+  <button id="nova" class="principal">+ Adicionar tarefa</button>
 
-  <section class="manha">
-    <h3>Manhã</h3>
-  </section>
-  <section class="tarde">
-    <h3>Tarde</h3>
-  </section>
-  <section class="noite">
-    <h3>Noite</h3>
-  </section>
-  <section class="dia-todo">
-    <h3>Dia todo</h3>
-  </section>
+  <!-- Cada <ul> é a lista de tarefas de um período -->
+  <section class="manha"><h3>Manhã</h3><ul id="manha"></ul></section>
+  <section class="tarde"><h3>Tarde</h3><ul id="tarde"></ul></section>
+  <section class="noite"><h3>Noite</h3><ul id="noite"></ul></section>
+  <section class="dia-todo"><h3>Dia todo</h3><ul id="dia-todo"></ul></section>
+
+  <!-- Janela do formulário: fica escondida até tocar no botão -->
+  <dialog id="janela">
+    <form id="formulario" method="dialog">
+      <label>Tarefa <input id="texto" required></label>
+      <label>Categoria
+        <select id="categoria">
+          <option>Estudos</option><option>Exercícios</option><option>Higiene</option>
+          <option>Trabalho</option><option>Lazer</option><option>Compromissos</option><option>Outros</option>
+        </select>
+      </label>
+      <label>Período
+        <select id="periodo">
+          <option value="manha">Manhã</option><option value="tarde">Tarde</option>
+          <option value="noite">Noite</option><option value="dia-todo">Dia todo</option>
+        </select>
+      </label>
+      <label>Data <input type="date" id="data" required></label>
+      <button class="principal">Salvar</button>
+      <button type="button" id="cancelar">Cancelar</button>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>
