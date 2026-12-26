@@ -40,6 +40,15 @@
   <dialog id="janela">
     <form id="formulario" method="dialog">
       <label>Tarefa <input id="texto" required></label>
+      <label>Tipo
+        <select id="tipo">
+          <option value="simples">Simples (uma vez no dia)</option>
+          <option value="vezes">Várias vezes no dia</option>
+          <option value="lista">Lista de atividades</option>
+        </select>
+      </label>
+      <label id="campo-vezes">Quantas vezes por dia? <input type="number" id="vezes" min="2" value="3"></label>
+      <label id="campo-itens">Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
       <label>Categoria
         <select id="categoria">
           <option>Estudos</option><option>Exercícios</option><option>Higiene</option>

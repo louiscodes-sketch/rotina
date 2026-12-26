@@ -97,3 +97,13 @@ dialog { background: var(--cartao); color: var(--texto); }
   box-shadow: 0 4px 12px #0004;
 }
 .menu button { display: block; width: 100%; text-align: left; }
+
+/* Botão de concluir, itens de lista e tarefa concluída */
+li { align-items: flex-start; gap: 8px; }
+.texto { flex: 1; }
+.feito { min-width: 46px; padding: 8px 4px; border: 2px solid var(--destaque); border-radius: 22px; }
+.concluida .nome { text-decoration: line-through; opacity: 0.6; }
+.item-lista { margin: 8px 0 0; }
+.item-lista input { width: auto; margin-right: 8px; }
+textarea { font: inherit; color: inherit; background: var(--cartao); border: 1px solid #8886;
+  border-radius: 6px; padding: 10px; width: 100%; box-sizing: border-box; }

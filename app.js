@@ -104,7 +104,8 @@ function desenharTarefas() {
     const texto = document.createElement("div");
     const categoria = document.createElement("small");
     const apagar = document.createElement("button");
-    texto.textContent = tarefa.titulo;
+    const nome = document.createElement("span");
+    nome.textContent = tarefa.titulo;
     categoria.textContent = tarefa.categoria + textoRepeticao(tarefa);
     apagar.textContent = "🗑️ Excluir";
     apagar.addEventListener("click", function () {
@@ -141,10 +142,64 @@ function desenharTarefas() {
     const acoes = document.createElement("div");
     acoes.className = "acoes";
     acoes.append(pontos, menu);
-    texto.append(categoria);
-    item.append(texto, acoes);
+    // ---- O que já foi feito NO DIA ESCOLHIDO (é o histórico) ----
+    const tipo = tarefa.tipo || "simples"; // tarefas antigas são simples
+    const registro = (tarefa.feitas || {})[diaEscolhido];
+    const marcados = Array.isArray(registro) ? registro : []; // itens da lista já feitos
+    let total = tipo === "vezes" ? tarefa.vezes : 1;
+    let feitos = typeof registro === "number" ? Math.min(registro, total) : 0;
+    if (tipo === "lista") {
+      total = tarefa.itens.length;
+      feitos = tarefa.itens.filter(function (i) { return marcados.includes(i); }).length;
+    }
+    const concluida = feitos === total;
+
+    // Botão redondo: ○ simples, 1/3 com contagem, ✓ concluída
+    const feito = document.createElement("button");
+    feito.className = "feito";
+    feito.setAttribute("aria-label", "Marcar como feita");
+    feito.textContent = concluida ? "✓" : (tipo === "simples" ? "○" : feitos + "/" + total);
+    feito.addEventListener("click", function () {
+      if (tipo === "lista") {
+        marcar(tarefa, concluida ? [] : tarefa.itens.slice()); // marca ou desmarca tudo
+      } else {
+        marcar(tarefa, concluida ? 0 : feitos + 1); // soma 1; se já concluiu, zera
+      }
+    });
+
+    texto.className = "texto";
+    nome.className = "nome";
+    texto.append(nome, categoria);
+
+    // Uma caixinha para cada atividade da lista
+    if (tipo === "lista") {
+      tarefa.itens.forEach(function (atividade) {
+        const linha = document.createElement("label");
+        linha.className = "item-lista";
+        const caixa = document.createElement("input");
+        caixa.type = "checkbox";
+        caixa.checked = marcados.includes(atividade);
+        caixa.addEventListener("change", function () {
+          const outros = marcados.filter(function (i) { return i !== atividade; });
+          marcar(tarefa, caixa.checked ? outros.concat(atividade) : outros);
+        });
+        linha.append(caixa, atividade);
+        texto.append(linha);
+      });
+    }
+
+    if (concluida) item.classList.add("concluida");
+    item.append(feito, texto, acoes);
     el(tarefa.periodo).append(item); // vai para a lista do período certo
   });
+}
+
+// Anota o que foi feito no dia escolhido e salva
+function marcar(tarefa, valor) {
+  if (!tarefa.feitas) tarefa.feitas = {};
+  tarefa.feitas[diaEscolhido] = valor; // ex.: feitas["2026-12-26"] = 2
+  salvar();
+  desenharTela();
 }
 
 // Fecha qualquer menu aberto
@@ -177,6 +232,9 @@ function abrirFormulario(tarefa) {
   if (tarefa) {
     el("texto").value = tarefa.titulo;
     el("categoria").value = tarefa.categoria;
+    el("tipo").value = tarefa.tipo || "simples";
+    el("vezes").value = tarefa.vezes || 3;
+    el("itens").value = (tarefa.itens || []).join("\n");
     el("periodo").value = tarefa.periodo;
     el("repetir").value = tarefa.repetir || "nunca";
     el("intervalo").value = tarefa.intervalo || 3;
@@ -205,7 +263,14 @@ function mostrarCampos() {
   el("campo-dias").hidden = tipo !== "semanal";
   el("campo-intervalo").hidden = tipo !== "intervalo";
   el("intervalo").disabled = tipo !== "intervalo"; // campo escondido não trava o Salvar
+
+  const formato = el("tipo").value; // tipo da tarefa
+  el("campo-vezes").hidden = formato !== "vezes";
+  el("vezes").disabled = formato !== "vezes";
+  el("campo-itens").hidden = formato !== "lista";
+  el("itens").required = formato === "lista"; // lista precisa de pelo menos um item
 }
+el("tipo").addEventListener("change", mostrarCampos);
 el("repetir").addEventListener("change", mostrarCampos);
 
 // "submit" acontece ao tocar em Salvar
@@ -219,7 +284,14 @@ el("formulario").addEventListener("submit", function () {
   });
   if (dias.length === 0) dias.push(new Date(data + "T00:00").getDay());
 
+  // Cada linha digitada vira um item (linhas vazias são ignoradas)
+  const itens = el("itens").value.split("\n").map(function (i) { return i.trim(); }).filter(Boolean);
+  const tipo = el("tipo").value === "lista" && itens.length === 0 ? "simples" : el("tipo").value;
+
   const nova = {
+    tipo: tipo,
+    vezes: Math.max(2, Number(el("vezes").value) || 2),
+    itens: itens,
     id: editando !== null ? editando : Date.now(), // ao editar, mantém o mesmo número
     titulo: el("texto").value,
     categoria: el("categoria").value,
