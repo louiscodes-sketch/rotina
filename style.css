@@ -135,3 +135,5 @@ h4 { margin: 14px 0 0; }
 .cronometro { gap: 4px; }
 .cronometro button { padding: 5px 6px; font-size: 13px; }
 .atrasada small { color: #d64545; opacity: 1; font-weight: bold; }
+.horarios { display: flex; gap: 8px; }
+.horarios label { flex: 1; }

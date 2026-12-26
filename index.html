@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
   <header>
@@ -63,7 +63,10 @@
           <option value="noite">Noite</option><option value="dia-todo">Dia todo</option>
         </select>
       </label>
-      <label>Horário (opcional) <input type="time" id="hora"></label>
+      <div class="horarios">
+        <label>Início (opcional) <input type="time" id="hora"></label>
+        <label>Término (opcional) <input type="time" id="fim"></label>
+      </div>
       <label>Data (ou dia de início) <input type="date" id="data" required></label>
       <label>Repetir
         <select id="repetir">
@@ -141,7 +144,7 @@
 
   <footer id="versao"></footer>
 
-  <script src="app.js?v=17"></script>
-  <script src="tema.js?v=17"></script>
+  <script src="app.js?v=18"></script>
+  <script src="tema.js?v=18"></script>
 </body>
 </html>

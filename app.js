@@ -150,7 +150,7 @@ function desenharTarefas() {
   // Ordena por categoria, para as iguais ficarem juntas
   const ordenadas = tarefas.slice().sort(function (a, b) {
     // Mesma categoria junta; dentro dela, pelo horário (sem horário vai por último)
-    return a.categoria.localeCompare(b.categoria, "pt-BR") || (a.hora || "99").localeCompare(b.hora || "99");
+    return a.categoria.localeCompare(b.categoria, "pt-BR") || (a.hora || a.fim || "99").localeCompare(b.hora || b.fim || "99");
   });
 
   ordenadas.forEach(function (tarefa) {
@@ -161,7 +161,7 @@ function desenharTarefas() {
     const categoria = document.createElement("small");
     const nome = document.createElement("span");
     nome.textContent = tarefa.titulo;
-    categoria.textContent = (tarefa.hora ? "🕒 " + tarefa.hora + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
+    categoria.textContent = (textoHorario(tarefa) ? "🕒 " + textoHorario(tarefa) + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
     const acoes = criarMenu(tarefa);
     // ---- O que já foi feito NO DIA ESCOLHIDO (é o histórico) ----
     const tipo = tarefa.tipo || "simples"; // tarefas antigas são simples
@@ -176,8 +176,12 @@ function desenharTarefas() {
     const porTempo = metaAtingida(tarefa, diaEscolhido);
     const concluida = porTempo || feitos === total;
 
-    // Atrasada: tem horário, esse momento já passou e não foi concluída
-    const atrasada = Boolean(tarefa.hora) && !concluida && new Date(diaEscolhido + "T" + tarefa.hora) < new Date();
+    // Atrasada: passou do término (ou do início, se não houver término)
+    const prazo = tarefa.fim || tarefa.hora;
+    const limite = new Date(diaEscolhido + "T" + prazo);
+    // Ex.: 22:00 até 06:00 termina no dia seguinte
+    if (tarefa.fim && tarefa.hora && tarefa.fim < tarefa.hora) limite.setDate(limite.getDate() + 1);
+    const atrasada = Boolean(prazo) && !concluida && limite < new Date();
     if (atrasada) {
       item.classList.add("atrasada");
       categoria.textContent += " · ⏰ Atrasada";
@@ -267,6 +271,13 @@ tarefas.forEach(function (t) {
   delete t.nota;
   salvar();
 });
+
+// "09:00–10:30", só "09:00" ou "até 10:30"
+function textoHorario(tarefa) {
+  if (tarefa.hora && tarefa.fim) return tarefa.hora + "–" + tarefa.fim;
+  if (tarefa.fim) return "até " + tarefa.fim;
+  return tarefa.hora || "";
+}
 
 // ===== CRONÔMETRO =====
 // Guardamos a HORA em que começou: assim o tempo continua certo
@@ -433,6 +444,7 @@ function abrirFormulario(tarefa) {
     el("meta").value = tarefa.meta || "";
     el("periodo").value = tarefa.periodo;
     el("hora").value = tarefa.hora || "";
+    el("fim").value = tarefa.fim || "";
     el("repetir").value = tarefa.repetir || "nunca";
     el("intervalo").value = tarefa.intervalo || 3;
     if (tarefa.repetir === "semanal") { // marca os dias que já estavam marcados
@@ -501,6 +513,7 @@ el("formulario").addEventListener("submit", function () {
     categoria: el("categoria").value,
     periodo: el("periodo").value,
     hora: el("hora").value,
+    fim: el("fim").value,
     data: data,
     repetir: el("repetir").value,
     dias: dias,
@@ -630,7 +643,7 @@ function desenharTodas() {
       situacao = estaFeita(tarefa, tarefa.data) ? " · ✅ Feita" : " · pendente";
     }
 
-    detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (tarefa.hora ? " às " + tarefa.hora : "") + " · " +
+    detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (textoHorario(tarefa) ? " · 🕒 " + textoHorario(tarefa) : "") + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
     if (tarefa.cronometro) { // soma o tempo de todos os dias
       const datas = Object.keys(tarefa.tempos || {});
@@ -691,4 +704,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 17";
+el("versao").textContent = "versão 18";
