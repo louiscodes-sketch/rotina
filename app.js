@@ -253,10 +253,17 @@ function formatar(s) {
   return Math.floor(s / 3600) + ":" + min + ":" + seg;
 }
 
+// 45 vira "45 min", 60 vira "1h" e 90 vira "1h 30min"
+function textoMinutos(min) {
+  if (min < 60) return min + " min";
+  const resto = min % 60;
+  return Math.floor(min / 60) + "h" + (resto ? " " + resto + "min" : "");
+}
+
 function textoTempo(tarefa, data) {
   const s = segundos(tarefa, data);
   if (!tarefa.meta) return "⏱️ " + formatar(s);
-  return "⏱️ " + formatar(s) + " de " + tarefa.meta + " min" + (s >= tarefa.meta * 60 ? " 🎯" : "");
+  return "⏱️ " + formatar(s) + " de " + textoMinutos(tarefa.meta) + (s >= tarefa.meta * 60 ? " 🎯" : "");
 }
 
 function criarCronometro(tarefa) {
@@ -296,9 +303,44 @@ function criarCronometro(tarefa) {
     desenharTela();
   });
 
-  area.append(visor, botao, zerar);
+  const digitar = document.createElement("button");
+  digitar.textContent = "✍️ Digitar";
+  digitar.addEventListener("click", function () {
+    abrirTempo(tarefa);
+  });
+
+  area.append(visor, botao, digitar, zerar);
   return area;
 }
+
+// ===== DIGITAR O TEMPO =====
+let tarefaDoTempo = null; // de qual tarefa é a janela aberta
+
+function abrirTempo(tarefa) {
+  tarefaDoTempo = tarefa;
+  const s = segundos(tarefa, diaEscolhido); // já vem com o tempo atual
+  el("horas").value = Math.floor(s / 3600);
+  el("minutos").value = Math.floor(s / 60) % 60;
+  el("janela-tempo").showModal();
+}
+
+el("form-tempo").addEventListener("submit", function () {
+  const tarefa = tarefaDoTempo;
+  // Se o cronômetro deste dia estava correndo, ele para
+  if (tarefa.rodando && tarefa.rodando.data === diaEscolhido) delete tarefa.rodando;
+  const minutos = Number(el("horas").value) * 60 + Number(el("minutos").value);
+  tarefa.tempos = tarefa.tempos || {};
+  tarefa.tempos[diaEscolhido] = minutos * 60; // guardamos em segundos
+  salvar();
+  desenharTela();
+});
+
+// Mostra a meta convertida enquanto você digita
+function mostrarMetaEmHoras() {
+  const min = Number(el("meta").value);
+  el("meta-em-horas").textContent = min >= 60 ? "= " + textoMinutos(min) : "";
+}
+el("meta").addEventListener("input", mostrarMetaEmHoras);
 
 // A cada 1000 milissegundos, atualiza só os visores que estão correndo
 setInterval(function () {
@@ -383,6 +425,7 @@ function mostrarCampos() {
 
   el("campo-meta").hidden = !el("cronometro").checked;
   el("meta").disabled = !el("cronometro").checked;
+  mostrarMetaEmHoras();
 }
 el("cronometro").addEventListener("change", mostrarCampos);
 el("tipo").addEventListener("change", mostrarCampos);
@@ -583,4 +626,4 @@ document.querySelectorAll("[data-fechar]").forEach(function (botao) {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 14";
+el("versao").textContent = "versão 15";

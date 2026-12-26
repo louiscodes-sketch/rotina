@@ -132,3 +132,5 @@ h4 { margin: 14px 0 0; }
 .cronometro button { padding: 6px 10px; font-size: 14px; border: 1px solid #8886; }
 .rodando { color: var(--tarde); font-weight: bold; }
 .marcar input { width: auto; margin-right: 8px; }
+.cronometro { gap: 4px; }
+.cronometro button { padding: 5px 6px; font-size: 13px; }
