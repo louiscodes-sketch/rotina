@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <header>
@@ -15,11 +16,14 @@
     </div>
   </header>
 
-  <nav class="atalhos">
-    <button id="abrir-todas">📋 Todas as tarefas</button>
-    <button id="abrir-categorias">🏷️ Categorias</button>
-  </nav>
+  <!-- Quadro do dia: título e progresso -->
+  <div class="resumo" id="resumo">
+    <h2 id="titulo-dia"></h2>
+    <p id="contagem"></p>
+    <div class="trilho"><div id="progresso"></div></div>
+  </div>
 
+  <div class="calendario">
   <!-- Topo do calendário: voltar, nome do mês, avançar -->
   <div class="mes">
     <button id="anterior" aria-label="Mês anterior">‹</button>
@@ -31,9 +35,8 @@
   </div>
   <!-- Vazio de propósito: o JavaScript cria os dias de cada mês -->
   <div class="grade" id="calendario"></div>
+  </div>
 
-  <h2 id="titulo-dia"></h2>
-  <button id="nova" class="principal">+ Adicionar tarefa</button>
 
   <!-- Cada <ul> é a lista de tarefas de um período -->
   <section class="manha"><h3>Manhã</h3><ul id="manha"></ul></section>
@@ -150,9 +153,15 @@
     </form>
   </dialog>
 
+  <nav class="barra">
+    <button id="abrir-todas">📋<br>Tarefas</button>
+    <button id="nova">＋ Nova tarefa</button>
+    <button id="abrir-categorias">🏷️<br>Categorias</button>
+  </nav>
+
   <footer id="versao"></footer>
 
-  <script src="app.js?v=21"></script>
-  <script src="tema.js?v=21"></script>
+  <script src="app.js?v=22"></script>
+  <script src="tema.js?v=22"></script>
 </body>
 </html>

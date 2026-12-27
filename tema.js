@@ -3,10 +3,10 @@
 
 // Cores originais de cada modo
 const PADRAO = {
-  claro:  { fundo: "#eef3f8", cartao: "#ffffff", texto: "#1f2a44", destaque: "#1f2a44",
-            manha: "#f2a93b", tarde: "#e8704a", noite: "#3d4a7a", "dia-todo": "#3a9d8f" },
-  escuro: { fundo: "#121826", cartao: "#1e2638", texto: "#e8ecf5", destaque: "#4f6bed",
-            manha: "#f2a93b", tarde: "#e8704a", noite: "#8c9be0", "dia-todo": "#3a9d8f" }
+  claro:  { fundo: "#f2f3fb", cartao: "#ffffff", texto: "#1d2142", destaque: "#4b55c9",
+            manha: "#ffb547", tarde: "#ff7a59", noite: "#7a6ff0", "dia-todo": "#1fb3a3" },
+  escuro: { fundo: "#10131f", cartao: "#1b2033", texto: "#eaecf8", destaque: "#5f6be0",
+            manha: "#ffc061", tarde: "#ff8a6b", noite: "#9b92ff", "dia-todo": "#35c9b8" }
 };
 
 // Na primeira vez, segue o modo do celular ou computador

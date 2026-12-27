@@ -207,7 +207,7 @@ function desenharTarefas() {
     const feito = document.createElement("button");
     feito.className = "feito";
     feito.setAttribute("aria-label", "Marcar como feita");
-    feito.textContent = concluida ? "✓" : (tipo === "simples" ? "○" : feitos + "/" + total);
+    feito.textContent = concluida ? "✓" : (tipo === "simples" ? "" : feitos + "/" + total);
     feito.addEventListener("click", function () {
       if (porTempo) {
         alert("Concluída porque bateu a meta de tempo. Para desfazer, use Zerar ou Digitar.");
@@ -257,6 +257,7 @@ function desenharTarefas() {
       const outroDia = unica && tarefa.concluidaEm && tarefa.concluidaEm !== diaEscolhido;
       categoria.textContent += " · ✅ Feita" + (outroDia ? " em " + diaMes(tarefa.concluidaEm) : "");
     }
+    emEtiquetas(categoria);
     item.append(feito, texto, acoes);
     el(tarefa.periodo).append(item); // vai para a lista do período certo
   });
@@ -358,6 +359,29 @@ function textoPrioridade(tarefa) {
   if (tarefa.prioridade === "media") return "🟡 Média · ";
   if (tarefa.prioridade === "baixa") return "🟢 Baixa · ";
   return "";
+}
+
+// ===== VISUAL =====
+// Transforma "a · b · c" em etiquetas separadas
+function emEtiquetas(elemento) {
+  const partes = elemento.textContent.split(" · ");
+  elemento.textContent = "";
+  partes.forEach(function (parte) {
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = parte;
+    elemento.append(etiqueta);
+  });
+}
+
+// Quadro do topo: progresso do dia e a hora atual (sol ou lua)
+function atualizarResumo() {
+  const total = document.querySelectorAll("section li").length;
+  const feitas = document.querySelectorAll("section li.concluida").length;
+  el("contagem").textContent = total === 0 ? "Nada planejado para este dia"
+    : feitas === total ? "Tudo feito! 🎉" : feitas + " de " + total + " feitas";
+  el("progresso").style.width = (total ? (feitas / total) * 100 : 0) + "%";
+  const h = new Date().getHours();
+  el("resumo").dataset.periodo = h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite";
 }
 
 // ===== CRONÔMETRO =====
@@ -496,6 +520,7 @@ function desenharTela() {
   atualizarUnicas();
   desenharCalendario();
   desenharTarefas();
+  atualizarResumo();
   desenharTodas();
 }
 
@@ -740,6 +765,7 @@ function desenharTodas() {
     if (quantas) detalhe.textContent += " · 📝 " + quantas + " nota(s)";
     texto.className = "texto";
     texto.append(tarefa.titulo, detalhe);
+    emEtiquetas(detalhe);
     item.append(texto, criarMenu(tarefa));
     el(repeticao ? "lista-recorrentes" : "lista-unicas").append(item);
   });
@@ -798,4 +824,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 21";
+el("versao").textContent = "versão 22";
