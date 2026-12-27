@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
   <header>
@@ -37,11 +37,8 @@
   </div>
 
 
-  <!-- Cada <ul> é a lista de tarefas de um período -->
-  <section class="manha"><h3 data-icone="nascer">Manhã</h3><ul id="manha"></ul></section>
-  <section class="tarde"><h3 data-icone="sol">Tarde</h3><ul id="tarde"></ul></section>
-  <section class="noite"><h3 data-icone="lua">Noite</h3><ul id="noite"></ul></section>
-  <section class="dia-todo"><h3 data-icone="calendario">Dia todo</h3><ul id="dia-todo"></ul></section>
+  <!-- O JavaScript cria um cartão para cada período -->
+  <div id="periodos-dia"></div>
 
   <!-- Janela do formulário: fica escondida até tocar no botão -->
   <dialog id="janela">
@@ -68,10 +65,7 @@
         </select>
       </label>
       <label>Período
-        <select id="periodo">
-          <option value="manha">Manhã</option><option value="tarde">Tarde</option>
-          <option value="noite">Noite</option><option value="dia-todo">Dia todo</option>
-        </select>
+        <select id="periodo"></select>
       </label>
       <div class="horarios">
         <label>Início (opcional) <input type="time" id="hora"></label>
@@ -114,10 +108,6 @@
     <label class="cor">Cartões <input type="color" data-cor="cartao"></label>
     <label class="cor">Texto <input type="color" data-cor="texto"></label>
     <label class="cor">Destaque <input type="color" data-cor="destaque"></label>
-    <label class="cor">Manhã <input type="color" data-cor="manha"></label>
-    <label class="cor">Tarde <input type="color" data-cor="tarde"></label>
-    <label class="cor">Noite <input type="color" data-cor="noite"></label>
-    <label class="cor">Dia todo <input type="color" data-cor="dia-todo"></label>
     <button id="padrao">Restaurar padrão</button>
     <button id="fechar-cores" class="principal">Fechar</button>
   </dialog>
@@ -163,6 +153,7 @@
     <button id="ir-hoje" data-icone="calendario">Hoje</button>
     <button id="abrir-todas" data-icone="lista">Todas as tarefas</button>
     <button id="abrir-categorias" data-icone="etiqueta">Categorias</button>
+    <button id="abrir-periodos" data-icone="relogio">Períodos</button>
     <button id="abrir-cores" data-icone="cores">Cores</button>
     <h3>Resumo</h3>
     <dl id="numeros"></dl>
@@ -173,13 +164,26 @@
     <h3 id="aviso-titulo"></h3>
     <p id="aviso-texto"></p>
     <input id="aviso-campo">
+    <input type="color" id="aviso-cor" aria-label="Cor">
     <button id="aviso-sim" class="principal"></button>
     <button id="aviso-nao">Cancelar</button>
   </dialog>
 
+  <dialog id="janela-periodos">
+    <h3>Períodos</h3>
+    <ul id="lista-periodos"></ul>
+    <form id="form-periodo">
+      <input id="novo-periodo" placeholder="Novo período (ex.: Madrugada)" maxlength="30" required>
+      <label class="cor">Cor <input type="color" id="cor-periodo" value="#2f9e8f"></label>
+      <button class="principal">Adicionar</button>
+    </form>
+    <button id="restaurar-periodos">Restaurar períodos padrão</button>
+    <button data-fechar>Fechar</button>
+  </dialog>
+
   <footer id="versao"></footer>
 
-  <script src="app.js?v=23"></script>
-  <script src="tema.js?v=23"></script>
+  <script src="app.js?v=24"></script>
+  <script src="tema.js?v=24"></script>
 </body>
 </html>

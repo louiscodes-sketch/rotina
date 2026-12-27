@@ -8,6 +8,15 @@ function salvar() {
 }
 
 // ===== CATEGORIAS (o usuário pode criar e excluir) =====
+const PERIODOS_PADRAO = [ // cor "" = usa a cor do tema
+  { id: "manha", nome: "Manhã", icone: "nascer", cor: "" },
+  { id: "tarde", nome: "Tarde", icone: "sol", cor: "" },
+  { id: "noite", nome: "Noite", icone: "lua", cor: "" },
+  { id: "dia-todo", nome: "Dia todo", icone: "calendario", cor: "" }
+];
+let periodos = JSON.parse(localStorage.getItem("periodos")) ||
+  PERIODOS_PADRAO.map(function (p) { return Object.assign({}, p); }); // cópias
+
 const CATEGORIAS_PADRAO = ["Estudos", "Exercícios", "Higiene", "Trabalho", "Lazer", "Compromissos", "Outros"];
 // slice() faz uma cópia, para a lista padrão nunca ser alterada
 let categorias = JSON.parse(localStorage.getItem("categorias")) || CATEGORIAS_PADRAO.slice();
@@ -151,10 +160,7 @@ function desenharTarefas() {
   const d = new Date(diaEscolhido + "T00:00"); // T00:00 = meia-noite no seu fuso
   el("titulo-dia").textContent = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
-  // Esvazia as quatro listas para não repetir tarefas
-  ["manha", "tarde", "noite", "dia-todo"].forEach(function (id) {
-    el(id).innerHTML = "";
-  });
+  criarSecoes(); // recria os cartões dos períodos, vazios
 
   // Só as tarefas deste dia
   const doDia = tarefas.filter(function (t) { return aconteceEm(t, diaEscolhido); });
@@ -266,7 +272,7 @@ function desenharTarefas() {
     emEtiquetas(categoria);
     if (tarefa.prioridade) categoria.firstChild.className = "chip-" + tarefa.prioridade;
     item.append(feito, texto, acoes);
-    el(tarefa.periodo).append(item); // vai para a lista do período certo
+    (el("p-" + tarefa.periodo) || el("p-" + periodos[0].id)).append(item); // lista do período certo
   });
 }
 
@@ -400,6 +406,7 @@ const ICONES = {
   calendario: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
   lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
   etiqueta: "M4 12V4h8l8 8-8 8zM8 8h.01",
+  relogio: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2",
   cores: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.500 6-11 6-11z"
 };
 function icone(nome) {
@@ -417,6 +424,8 @@ function abrirAviso(op) {
   el("aviso-texto").textContent = op.texto || "";
   el("aviso-campo").hidden = op.campo === undefined;
   el("aviso-campo").value = op.campo || "";
+  el("aviso-cor").hidden = op.cor === undefined;
+  el("aviso-cor").value = op.cor || "#000000";
   el("aviso-sim").textContent = op.botao || "Entendi";
   el("aviso-sim").classList.toggle("perigo", Boolean(op.perigo));
   el("aviso-nao").hidden = !op.aoConfirmar; // aviso simples não tem Cancelar
@@ -425,7 +434,7 @@ function abrirAviso(op) {
 }
 el("aviso-sim").addEventListener("click", function () {
   el("janela-aviso").close();
-  if (aoConfirmar) aoConfirmar(el("aviso-campo").value.trim());
+  if (aoConfirmar) aoConfirmar(el("aviso-campo").value.trim(), el("aviso-cor").value);
 });
 el("aviso-nao").addEventListener("click", function () { el("janela-aviso").close(); });
 
@@ -473,6 +482,101 @@ function desenharNumeros() {
     el("numeros").append(linha);
   });
 }
+
+// ===== PERÍODOS (criar, editar, excluir) =====
+function corDoPeriodo(p) {
+  return p.cor || "var(--" + p.id + ")";
+}
+function nomeDoPeriodo(id) {
+  const p = periodos.find(function (x) { return x.id === id; });
+  return p ? p.nome : "";
+}
+
+// Um cartão para cada período da lista
+function criarSecoes() {
+  el("periodos-dia").innerHTML = "";
+  periodos.forEach(function (p) {
+    const secao = document.createElement("section");
+    secao.style.setProperty("--cor", corDoPeriodo(p));
+    const titulo = document.createElement("h3");
+    titulo.innerHTML = icone(p.icone);
+    titulo.append(p.nome);
+    const lista = document.createElement("ul");
+    lista.id = "p-" + p.id;
+    secao.append(titulo, lista);
+    el("periodos-dia").append(secao);
+  });
+}
+
+function guardarPeriodos() {
+  localStorage.setItem("periodos", JSON.stringify(periodos));
+  salvar();
+  desenharPeriodos();
+  desenharTela();
+}
+
+function desenharPeriodos() {
+  el("lista-periodos").innerHTML = "";
+  periodos.forEach(function (p) {
+    const item = document.createElement("li");
+    const nome = document.createElement("span");
+    nome.className = "ponto";
+    nome.style.setProperty("--cor", corDoPeriodo(p));
+    nome.textContent = p.nome;
+    item.append(nome, menuDeOpcoes("Opções de " + p.nome,
+      function () { editarPeriodo(p); },
+      function () { excluirPeriodo(p); }));
+    el("lista-periodos").append(item);
+  });
+}
+
+function editarPeriodo(p) {
+  const atual = p.cor || getComputedStyle(document.documentElement).getPropertyValue("--" + p.id).trim();
+  abrirAviso({ titulo: "Editar período", campo: p.nome, cor: atual, botao: "Salvar", aoConfirmar: function (nome, cor) {
+    if (nome) p.nome = nome;
+    if (cor !== atual.toLowerCase()) p.cor = cor;
+    guardarPeriodos();
+  } });
+}
+
+function excluirPeriodo(p) {
+  if (periodos.length === 1) {
+    abrirAviso({ titulo: "É preciso ter pelo menos um período" });
+    return;
+  }
+  const outros = periodos.filter(function (x) { return x.id !== p.id; });
+  const destino = outros.find(function (x) { return x.id === "dia-todo"; }) || outros[0];
+  abrirAviso({ titulo: "Excluir " + p.nome + "?", texto: "As tarefas dele vão para " + destino.nome + ".", botao: "Excluir", perigo: true,
+    aoConfirmar: function () {
+      periodos = outros;
+      tarefas.forEach(function (t) { if (t.periodo === p.id) t.periodo = destino.id; });
+      guardarPeriodos();
+    } });
+}
+
+el("form-periodo").addEventListener("submit", function (evento) {
+  evento.preventDefault(); // impede a página de recarregar
+  const nome = el("novo-periodo").value.trim();
+  if (nome) periodos.push({ id: "p" + Date.now(), nome: nome, icone: "relogio", cor: el("cor-periodo").value });
+  el("form-periodo").reset();
+  guardarPeriodos();
+});
+
+el("restaurar-periodos").addEventListener("click", function () {
+  const proprios = periodos.filter(function (x) {
+    return !PERIODOS_PADRAO.some(function (p) { return p.id === x.id; });
+  });
+  // os padrão voltam na ordem original; os seus ficam depois
+  periodos = PERIODOS_PADRAO.map(function (p) {
+    return periodos.find(function (x) { return x.id === p.id; }) || Object.assign({}, p);
+  }).concat(proprios);
+  guardarPeriodos();
+});
+
+el("abrir-periodos").addEventListener("click", function () {
+  desenharPeriodos();
+  el("janela-periodos").showModal();
+});
 
 // ===== CRONÔMETRO =====
 // Guardamos a HORA em que começou: assim o tempo continua certo
@@ -631,6 +735,8 @@ el("proximo").addEventListener("click", function () {
 function abrirFormulario(tarefa) {
   el("formulario").reset(); // limpa o que havia antes
   preencherCategorias();
+  el("periodo").innerHTML = "";
+  periodos.forEach(function (p) { el("periodo").append(new Option(p.nome, p.id)); });
   editando = tarefa ? tarefa.id : null;
   el("data").value = tarefa ? tarefa.data : diaEscolhido;
   if (tarefa) {
@@ -828,7 +934,6 @@ function estaFeita(tarefa, data) {
 function desenharTodas() {
   el("lista-recorrentes").innerHTML = "";
   el("lista-unicas").innerHTML = "";
-  const periodos = { manha: "Manhã", tarde: "Tarde", noite: "Noite", "dia-todo": "Dia todo" };
   const porData = tarefas.slice().sort(function (a, b) { return a.data.localeCompare(b.data); });
 
   porData.forEach(function (tarefa) {
@@ -848,7 +953,7 @@ function desenharTodas() {
       situacao = tarefa.concluidaEm ? " · Feita em " + diaMes(tarefa.concluidaEm) : " · pendente";
     }
 
-    detalhe.textContent = textoPrioridade(tarefa) + (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (textoHorario(tarefa) ? " · " + textoHorario(tarefa) : "") + " · " +
+    detalhe.textContent = textoPrioridade(tarefa) + (tarefa.categoria || "Sem categoria") + " · " + nomeDoPeriodo(tarefa.periodo) + (textoHorario(tarefa) ? " · " + textoHorario(tarefa) : "") + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
     if (tarefa.cronometro) { // soma o tempo de todos os dias
       detalhe.textContent += " · total " + formatar(tempoTotal(tarefa));
@@ -896,7 +1001,8 @@ document.querySelectorAll("[data-fechar]").forEach(function (botao) {
 el("hora").addEventListener("change", function () {
   if (!el("hora").value) return;
   const h = Number(el("hora").value.split(":")[0]); // "14:30" vira 14
-  el("periodo").value = h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite";
+  const sugerido = h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite";
+  if (periodos.some(function (p) { return p.id === sugerido; })) el("periodo").value = sugerido;
 });
 
 // Ao voltar para o app, redesenha; se virou o dia, vai para o dia novo
@@ -916,4 +1022,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 23";
+el("versao").textContent = "versão 24";
