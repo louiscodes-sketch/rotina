@@ -137,3 +137,8 @@ h4 { margin: 14px 0 0; }
 .atrasada small { color: #d64545; opacity: 1; font-weight: bold; }
 .horarios { display: flex; gap: 8px; }
 .horarios label { flex: 1; }
+
+/* Cor da prioridade no botão redondo (até a tarefa ser feita) */
+.prio-alta:not(.concluida) .feito { border-color: #d64545; }
+.prio-media:not(.concluida) .feito { border-color: #e0a100; }
+.prio-baixa:not(.concluida) .feito { border-color: #2e9e5b; }

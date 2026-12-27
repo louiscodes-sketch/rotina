@@ -150,10 +150,20 @@ function desenharTarefas() {
     el(id).innerHTML = "";
   });
 
-  // Ordena por categoria, para as iguais ficarem juntas
-  const ordenadas = tarefas.slice().sort(function (a, b) {
-    // Mesma categoria junta; dentro dela, pelo horário (sem horário vai por último)
-    return a.categoria.localeCompare(b.categoria, "pt-BR") || (a.hora || a.fim || "99").localeCompare(b.hora || b.fim || "99");
+  // Só as tarefas deste dia
+  const doDia = tarefas.filter(function (t) { return aconteceEm(t, diaEscolhido); });
+  // Anota a prioridade mais alta de cada categoria em cada período
+  const urgencia = {};
+  doDia.forEach(function (t) {
+    const grupo = t.periodo + t.categoria;
+    urgencia[grupo] = Math.min(urgencia[grupo] || 9, nivel(t));
+  });
+  // Categorias ficam juntas (a mais urgente primeiro); dentro delas, prioridade e horário
+  const ordenadas = doDia.sort(function (a, b) {
+    return urgencia[a.periodo + a.categoria] - urgencia[b.periodo + b.categoria] ||
+      a.categoria.localeCompare(b.categoria, "pt-BR") ||
+      nivel(a) - nivel(b) ||
+      (a.hora || a.fim || "99").localeCompare(b.hora || b.fim || "99");
   });
 
   ordenadas.forEach(function (tarefa) {
@@ -164,7 +174,8 @@ function desenharTarefas() {
     const categoria = document.createElement("small");
     const nome = document.createElement("span");
     nome.textContent = tarefa.titulo;
-    categoria.textContent = (textoHorario(tarefa) ? "🕒 " + textoHorario(tarefa) + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
+    if (tarefa.prioridade) item.classList.add("prio-" + tarefa.prioridade);
+    categoria.textContent = textoPrioridade(tarefa) + (textoHorario(tarefa) ? "🕒 " + textoHorario(tarefa) + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
     const acoes = criarMenu(tarefa);
     // ---- O que já foi feito NO DIA ESCOLHIDO (é o histórico) ----
     const tipo = tarefa.tipo || "simples"; // tarefas antigas são simples
@@ -333,6 +344,22 @@ tarefas.forEach(function (t) {
   salvar();
 });
 
+// ===== PRIORIDADE =====
+// Transforma a prioridade em número para ordenar (1 = mais urgente)
+function nivel(tarefa) {
+  if (tarefa.prioridade === "alta") return 1;
+  if (tarefa.prioridade === "media") return 2;
+  if (tarefa.prioridade === "baixa") return 3;
+  return 4; // sem prioridade
+}
+
+function textoPrioridade(tarefa) {
+  if (tarefa.prioridade === "alta") return "🔴 Alta · ";
+  if (tarefa.prioridade === "media") return "🟡 Média · ";
+  if (tarefa.prioridade === "baixa") return "🟢 Baixa · ";
+  return "";
+}
+
 // ===== CRONÔMETRO =====
 // Guardamos a HORA em que começou: assim o tempo continua certo
 // mesmo se o celular pausar a página ou o app for fechado.
@@ -499,6 +526,7 @@ function abrirFormulario(tarefa) {
     el("cronometro").checked = Boolean(tarefa.cronometro);
     el("meta").value = tarefa.meta || "";
     el("periodo").value = tarefa.periodo;
+    el("prioridade").value = tarefa.prioridade || "";
     el("hora").value = tarefa.hora || "";
     el("fim").value = tarefa.fim || "";
     el("repetir").value = tarefa.repetir || "nunca";
@@ -568,6 +596,7 @@ el("formulario").addEventListener("submit", function () {
     titulo: el("texto").value,
     categoria: el("categoria").value,
     periodo: el("periodo").value,
+    prioridade: el("prioridade").value,
     hora: el("hora").value,
     fim: el("fim").value,
     data: data,
@@ -699,7 +728,7 @@ function desenharTodas() {
       situacao = tarefa.concluidaEm ? " · ✅ Feita em " + diaMes(tarefa.concluidaEm) : " · pendente";
     }
 
-    detalhe.textContent = (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (textoHorario(tarefa) ? " · 🕒 " + textoHorario(tarefa) : "") + " · " +
+    detalhe.textContent = textoPrioridade(tarefa) + (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (textoHorario(tarefa) ? " · 🕒 " + textoHorario(tarefa) : "") + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
     if (tarefa.cronometro) { // soma o tempo de todos os dias
       const datas = Object.keys(tarefa.tempos || {});
@@ -769,4 +798,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 20";
+el("versao").textContent = "versão 21";
