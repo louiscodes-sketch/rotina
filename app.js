@@ -56,11 +56,11 @@ function aconteceEm(tarefa, data) {
 // Texto que explica a repetição na lista
 function textoRepeticao(tarefa) {
   const nomes = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-  if (tarefa.repetir === "diaria") return " · 🔁 todo dia";
+  if (tarefa.repetir === "diaria") return " · todo dia";
   if (tarefa.repetir === "semanal") {
-    return " · 🔁 semanal: " + tarefa.dias.map(function (n) { return nomes[n]; }).join(", ");
+    return " · semanal: " + tarefa.dias.map(function (n) { return nomes[n]; }).join(", ");
   }
-  if (tarefa.repetir === "intervalo") return " · 🔁 a cada " + tarefa.intervalo + " dia(s)";
+  if (tarefa.repetir === "intervalo") return " · a cada " + tarefa.intervalo + " dia(s)";
   return "";
 }
 
@@ -98,11 +98,11 @@ function desenharCalendario() {
 // Botão ⋮ com Editar e Excluir: serve para tarefas e categorias
 function menuDeOpcoes(rotulo, aoEditar, aoExcluir) {
   const editar = document.createElement("button");
-  editar.textContent = "✏️ Editar";
+  editar.textContent = "Editar";
   editar.addEventListener("click", aoEditar);
 
   const apagar = document.createElement("button");
-  apagar.textContent = "🗑️ Excluir";
+  apagar.textContent = "Excluir";
   apagar.addEventListener("click", aoExcluir);
 
   // Menu com as duas opções; começa escondido
@@ -133,11 +133,17 @@ function criarMenu(tarefa) {
     abrirFormulario(tarefa);
   }, function () {
     const repete = textoRepeticao(tarefa) !== "";
-    if (!confirm(repete ? "Ela se repete. Excluir de TODOS os dias?" : "Excluir esta tarefa?")) return;
-    // Mantém todas, menos a que tem este id
-    tarefas = tarefas.filter(function (t) { return t.id !== tarefa.id; });
-    salvar();
-    desenharTela();
+    abrirAviso({
+      titulo: "Excluir tarefa?",
+      texto: tarefa.titulo + (repete ? " se repete e será apagada de todos os dias." : " será apagada."),
+      botao: "Excluir", perigo: true,
+      aoConfirmar: function () {
+        // Mantém todas, menos a que tem este id
+        tarefas = tarefas.filter(function (t) { return t.id !== tarefa.id; });
+        salvar();
+        desenharTela();
+      }
+    });
   });
 }
 
@@ -175,7 +181,7 @@ function desenharTarefas() {
     const nome = document.createElement("span");
     nome.textContent = tarefa.titulo;
     if (tarefa.prioridade) item.classList.add("prio-" + tarefa.prioridade);
-    categoria.textContent = textoPrioridade(tarefa) + (textoHorario(tarefa) ? "🕒 " + textoHorario(tarefa) + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
+    categoria.textContent = textoPrioridade(tarefa) + (textoHorario(tarefa) ? textoHorario(tarefa) + " · " : "") + (tarefa.categoria || "Sem categoria") + textoRepeticao(tarefa);
     const acoes = criarMenu(tarefa);
     // ---- O que já foi feito NO DIA ESCOLHIDO (é o histórico) ----
     const tipo = tarefa.tipo || "simples"; // tarefas antigas são simples
@@ -200,7 +206,7 @@ function desenharTarefas() {
     const atrasada = !concluida && (veioDeAntes || (Boolean(prazo) && limite < new Date()));
     if (atrasada) {
       item.classList.add("atrasada");
-      categoria.textContent += " · ⏰ Atrasada" + (veioDeAntes ? " desde " + diaMes(tarefa.data) : "");
+      categoria.textContent += " · Atrasada" + (veioDeAntes ? " desde " + diaMes(tarefa.data) : "");
     }
 
     // Botão redondo: ○ simples, 1/3 com contagem, ✓ concluída
@@ -210,7 +216,7 @@ function desenharTarefas() {
     feito.textContent = concluida ? "✓" : (tipo === "simples" ? "" : feitos + "/" + total);
     feito.addEventListener("click", function () {
       if (porTempo) {
-        alert("Concluída porque bateu a meta de tempo. Para desfazer, use Zerar ou Digitar.");
+        abrirAviso({ titulo: "Meta batida", texto: "Para desfazer, use Zerar ou Digitar." });
         return;
       }
       if (tipo === "lista") {
@@ -247,7 +253,7 @@ function desenharTarefas() {
     if (notaDoDia) {
       const nota = document.createElement("p");
       nota.className = "nota";
-      nota.textContent = "📝 " + notaDoDia;
+      nota.textContent = notaDoDia;
       texto.append(nota);
     }
     if (tarefa.cronometro) texto.append(criarCronometro(tarefa));
@@ -255,9 +261,10 @@ function desenharTarefas() {
     if (concluida) { // marca a tarefa como feita
       item.classList.add("concluida");
       const outroDia = unica && tarefa.concluidaEm && tarefa.concluidaEm !== diaEscolhido;
-      categoria.textContent += " · ✅ Feita" + (outroDia ? " em " + diaMes(tarefa.concluidaEm) : "");
+      categoria.textContent += " · Feita" + (outroDia ? " em " + diaMes(tarefa.concluidaEm) : "");
     }
     emEtiquetas(categoria);
+    if (tarefa.prioridade) categoria.firstChild.className = "chip-" + tarefa.prioridade;
     item.append(feito, texto, acoes);
     el(tarefa.periodo).append(item); // vai para a lista do período certo
   });
@@ -355,9 +362,9 @@ function nivel(tarefa) {
 }
 
 function textoPrioridade(tarefa) {
-  if (tarefa.prioridade === "alta") return "🔴 Alta · ";
-  if (tarefa.prioridade === "media") return "🟡 Média · ";
-  if (tarefa.prioridade === "baixa") return "🟢 Baixa · ";
+  if (tarefa.prioridade === "alta") return "Alta · ";
+  if (tarefa.prioridade === "media") return "Média · ";
+  if (tarefa.prioridade === "baixa") return "Baixa · ";
   return "";
 }
 
@@ -378,10 +385,93 @@ function atualizarResumo() {
   const total = document.querySelectorAll("section li").length;
   const feitas = document.querySelectorAll("section li.concluida").length;
   el("contagem").textContent = total === 0 ? "Nada planejado para este dia"
-    : feitas === total ? "Tudo feito! 🎉" : feitas + " de " + total + " feitas";
+    : feitas === total ? "Tudo feito!" : feitas + " de " + total + " feitas";
   el("progresso").style.width = (total ? (feitas / total) * 100 : 0) + "%";
   const h = new Date().getHours();
   el("resumo").dataset.periodo = h >= 5 && h < 12 ? "manha" : h >= 12 && h < 18 ? "tarde" : "noite";
+}
+
+// ===== ÍCONES (desenhos em SVG) =====
+const ICONES = {
+  menu: "M4 6h16M4 12h16M4 18h16", mais: "M12 5v14M5 12h14",
+  sol: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5",
+  lua: "M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z",
+  nascer: "M3 19h18M7 19a5 5 0 0110 0M12 5v6M9 8l3-3 3 3",
+  calendario: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
+  lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
+  etiqueta: "M4 12V4h8l8 8-8 8zM8 8h.01",
+  cores: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.500 6-11 6-11z"
+};
+function icone(nome) {
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONES[nome] + '"/></svg>';
+}
+document.querySelectorAll("[data-icone]").forEach(function (e) {
+  e.insertAdjacentHTML("afterbegin", icone(e.dataset.icone));
+});
+
+// ===== JANELA DE CONFIRMAÇÃO =====
+let aoConfirmar = null; // o que fazer se a pessoa confirmar
+
+function abrirAviso(op) {
+  el("aviso-titulo").textContent = op.titulo;
+  el("aviso-texto").textContent = op.texto || "";
+  el("aviso-campo").hidden = op.campo === undefined;
+  el("aviso-campo").value = op.campo || "";
+  el("aviso-sim").textContent = op.botao || "Entendi";
+  el("aviso-sim").classList.toggle("perigo", Boolean(op.perigo));
+  el("aviso-nao").hidden = !op.aoConfirmar; // aviso simples não tem Cancelar
+  aoConfirmar = op.aoConfirmar || null;
+  el("janela-aviso").showModal();
+}
+el("aviso-sim").addEventListener("click", function () {
+  el("janela-aviso").close();
+  if (aoConfirmar) aoConfirmar(el("aviso-campo").value.trim());
+});
+el("aviso-nao").addEventListener("click", function () { el("janela-aviso").close(); });
+
+// ===== BARRA LATERAL =====
+function abrirLateral(aberta) {
+  el("lateral").classList.toggle("aberta", aberta);
+  el("fundo-lateral").hidden = !aberta;
+}
+el("abrir-menu").addEventListener("click", function () { abrirLateral(true); });
+el("fundo-lateral").addEventListener("click", function () { abrirLateral(false); });
+el("lateral").addEventListener("click", function (evento) {
+  if (evento.target.closest("button")) abrirLateral(false);
+});
+el("ir-hoje").addEventListener("click", function () {
+  diaEscolhido = paraTexto(new Date());
+  mesVisivel = new Date(diaEscolhido + "T00:00");
+  mesVisivel.setDate(1);
+  desenharTela();
+});
+
+// Soma o tempo registrado de uma tarefa em todos os dias
+function tempoTotal(tarefa) {
+  const datas = Object.keys(tarefa.tempos || {});
+  if (tarefa.rodando && !datas.includes(tarefa.rodando.data)) datas.push(tarefa.rodando.data);
+  return datas.reduce(function (soma, d) { return soma + segundos(tarefa, d); }, 0);
+}
+
+function desenharNumeros() {
+  const hojeTexto = paraTexto(new Date());
+  const doDia = tarefas.filter(function (t) { return aconteceEm(t, hojeTexto); });
+  const feitas = doDia.filter(function (t) { return estaFeita(t, hojeTexto); }).length;
+  const atrasadas = tarefas.filter(function (t) { return !textoRepeticao(t) && !t.concluidaEm && t.data < hojeTexto; }).length;
+  const recorrentes = tarefas.filter(function (t) { return textoRepeticao(t); }).length;
+  const total = tarefas.reduce(function (soma, t) { return soma + tempoTotal(t); }, 0);
+
+  el("numeros").innerHTML = "";
+  [["Feitas hoje", feitas + " de " + doDia.length], ["Atrasadas", atrasadas],
+   ["Recorrentes", recorrentes], ["Tempo registrado", textoMinutos(Math.floor(total / 60))]].forEach(function (par) {
+    const linha = document.createElement("div");
+    const nome = document.createElement("dt");
+    const valor = document.createElement("dd");
+    nome.textContent = par[0];
+    valor.textContent = par[1];
+    linha.append(nome, valor);
+    el("numeros").append(linha);
+  });
 }
 
 // ===== CRONÔMETRO =====
@@ -412,8 +502,8 @@ function textoMinutos(min) {
 
 function textoTempo(tarefa, data) {
   const s = segundos(tarefa, data);
-  if (!tarefa.meta) return "⏱️ " + formatar(s);
-  return "⏱️ " + formatar(s) + " de " + textoMinutos(tarefa.meta) + (s >= tarefa.meta * 60 ? " 🎯" : "");
+  if (!tarefa.meta) return formatar(s);
+  return formatar(s) + " de " + textoMinutos(tarefa.meta) + (s >= tarefa.meta * 60 ? " — meta batida" : "");
 }
 
 // O tempo desta data já chegou na meta?
@@ -434,7 +524,7 @@ function criarCronometro(tarefa) {
   }
 
   const botao = document.createElement("button");
-  botao.textContent = ativo ? "⏸ Pausar" : "▶ Iniciar";
+  botao.textContent = ativo ? "Pausar" : "Iniciar";
   botao.addEventListener("click", function () {
     // Se estava correndo (hoje ou outro dia), guarda o tempo e para
     if (tarefa.rodando) {
@@ -449,17 +539,18 @@ function criarCronometro(tarefa) {
   });
 
   const zerar = document.createElement("button");
-  zerar.textContent = "↺ Zerar";
+  zerar.textContent = "Zerar";
   zerar.addEventListener("click", function () {
-    if (!confirm("Zerar o tempo deste dia?")) return;
-    if (tarefa.tempos) delete tarefa.tempos[chaveDe(tarefa, diaEscolhido)];
-    if (ativo) delete tarefa.rodando;
-    salvar();
-    desenharTela();
+    abrirAviso({ titulo: "Zerar o tempo?", botao: "Zerar", perigo: true, aoConfirmar: function () {
+      if (tarefa.tempos) delete tarefa.tempos[chaveDe(tarefa, diaEscolhido)];
+      if (ativo) delete tarefa.rodando;
+      salvar();
+      desenharTela();
+    } });
   });
 
   const digitar = document.createElement("button");
-  digitar.textContent = "✍️ Digitar";
+  digitar.textContent = "Digitar";
   digitar.addEventListener("click", function () {
     abrirTempo(tarefa);
   });
@@ -502,7 +593,7 @@ setInterval(function () {
   document.querySelectorAll(".rodando").forEach(function (visor) {
     const tarefa = tarefas.find(function (t) { return String(t.id) === visor.dataset.id; });
     if (!tarefa) return;
-    if (metaAtingida(tarefa, diaEscolhido) && !visor.textContent.includes("🎯")) {
+    if (metaAtingida(tarefa, diaEscolhido) && !visor.textContent.includes("meta batida")) {
       desenharTela(); // bateu a meta agora: redesenha já como concluída
       return;
     }
@@ -521,6 +612,7 @@ function desenharTela() {
   desenharCalendario();
   desenharTarefas();
   atualizarResumo();
+  desenharNumeros();
   desenharTodas();
 }
 
@@ -677,23 +769,26 @@ function desenharCategorias() {
 }
 
 function renomearCategoria(antigo) {
-  const novo = (prompt("Novo nome da categoria:", antigo) || "").trim();
+  abrirAviso({ titulo: "Renomear categoria", campo: antigo, botao: "Salvar", aoConfirmar: function (novo) {
   if (!novo || novo === antigo) return; // cancelou ou não mudou nada
   const repetida = categorias.some(function (c) {
     return c !== antigo && c.toLowerCase() === novo.toLowerCase();
   });
   if (repetida) {
-    alert("Já existe uma categoria com esse nome.");
+    abrirAviso({ titulo: "Já existe uma categoria com esse nome." });
     return;
   }
   categorias = categorias.map(function (c) { return c === antigo ? novo : c; });
   trocarCategoria(antigo, novo);
+  } });
 }
 
 function excluirCategoria(nome) {
-  if (!confirm("Excluir " + nome + "? As tarefas dela ficam sem categoria.")) return;
-  categorias = categorias.filter(function (c) { return c !== nome; });
-  trocarCategoria(nome, ""); // "" significa sem categoria
+  abrirAviso({ titulo: "Excluir " + nome + "?", texto: "As tarefas dela ficam sem categoria.", botao: "Excluir", perigo: true,
+    aoConfirmar: function () {
+      categorias = categorias.filter(function (c) { return c !== nome; });
+      trocarCategoria(nome, ""); // "" significa sem categoria
+    } });
 }
 
 // Atualiza as tarefas que usavam a categoria, salva e redesenha
@@ -750,19 +845,16 @@ function desenharTodas() {
       const dias = datas.filter(function (d) { return estaFeita(tarefa, d); });
       situacao = " · feita em " + dias.length + " dia(s)";
     } else {
-      situacao = tarefa.concluidaEm ? " · ✅ Feita em " + diaMes(tarefa.concluidaEm) : " · pendente";
+      situacao = tarefa.concluidaEm ? " · Feita em " + diaMes(tarefa.concluidaEm) : " · pendente";
     }
 
-    detalhe.textContent = textoPrioridade(tarefa) + (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (textoHorario(tarefa) ? " · 🕒 " + textoHorario(tarefa) : "") + " · " +
+    detalhe.textContent = textoPrioridade(tarefa) + (tarefa.categoria || "Sem categoria") + " · " + periodos[tarefa.periodo] + (textoHorario(tarefa) ? " · " + textoHorario(tarefa) : "") + " · " +
       (repeticao ? "desde " : "") + data + repeticao + situacao;
     if (tarefa.cronometro) { // soma o tempo de todos os dias
-      const datas = Object.keys(tarefa.tempos || {});
-      if (tarefa.rodando && !datas.includes(tarefa.rodando.data)) datas.push(tarefa.rodando.data);
-      const total = datas.reduce(function (soma, d) { return soma + segundos(tarefa, d); }, 0);
-      detalhe.textContent += " · ⏱️ total " + formatar(total);
+      detalhe.textContent += " · total " + formatar(tempoTotal(tarefa));
     }
     const quantas = Object.keys(tarefa.notas || {}).length;
-    if (quantas) detalhe.textContent += " · 📝 " + quantas + " nota(s)";
+    if (quantas) detalhe.textContent += " · " + quantas + " nota(s)";
     texto.className = "texto";
     texto.append(tarefa.titulo, detalhe);
     emEtiquetas(detalhe);
@@ -777,7 +869,7 @@ el("restaurar-categorias").addEventListener("click", function () {
     return !categorias.some(function (c) { return c.toLowerCase() === padrao.toLowerCase(); });
   });
   if (faltando.length === 0) {
-    alert("Todas as categorias padrão já estão na lista.");
+    abrirAviso({ titulo: "Nada para restaurar", texto: "Todas as categorias padrão já estão na lista." });
     return;
   }
   categorias = categorias.concat(faltando);
@@ -824,4 +916,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 22";
+el("versao").textContent = "versão 23";

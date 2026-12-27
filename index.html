@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
   <header>
+    <button id="abrir-menu" data-icone="menu" aria-label="Abrir barra lateral"></button>
     <h1>Minha Rotina</h1>
-    <div>
-      <button id="tema" aria-label="Alternar claro e escuro">🌙</button>
-      <button id="abrir-cores" aria-label="Personalizar cores">🎨</button>
-    </div>
+    <button id="tema" aria-label="Alternar claro e escuro"></button>
   </header>
+
 
   <!-- Quadro do dia: título e progresso -->
   <div class="resumo" id="resumo">
@@ -39,10 +38,10 @@
 
 
   <!-- Cada <ul> é a lista de tarefas de um período -->
-  <section class="manha"><h3>Manhã</h3><ul id="manha"></ul></section>
-  <section class="tarde"><h3>Tarde</h3><ul id="tarde"></ul></section>
-  <section class="noite"><h3>Noite</h3><ul id="noite"></ul></section>
-  <section class="dia-todo"><h3>Dia todo</h3><ul id="dia-todo"></ul></section>
+  <section class="manha"><h3 data-icone="nascer">Manhã</h3><ul id="manha"></ul></section>
+  <section class="tarde"><h3 data-icone="sol">Tarde</h3><ul id="tarde"></ul></section>
+  <section class="noite"><h3 data-icone="lua">Noite</h3><ul id="noite"></ul></section>
+  <section class="dia-todo"><h3 data-icone="calendario">Dia todo</h3><ul id="dia-todo"></ul></section>
 
   <!-- Janela do formulário: fica escondida até tocar no botão -->
   <dialog id="janela">
@@ -63,9 +62,9 @@
       <label>Prioridade
         <select id="prioridade">
           <option value="">Sem prioridade</option>
-          <option value="alta">🔴 Alta</option>
-          <option value="media">🟡 Média</option>
-          <option value="baixa">🟢 Baixa</option>
+          <option value="alta">Alta</option>
+          <option value="media">Média</option>
+          <option value="baixa">Baixa</option>
         </select>
       </label>
       <label>Período
@@ -101,7 +100,7 @@
       <!-- Só aparece em "A cada X dias" -->
       <label id="campo-intervalo">A cada quantos dias? <input type="number" id="intervalo" min="1" value="3"></label>
       <label>Nota (só para este dia) <textarea id="nota" rows="2"></textarea></label>
-      <label class="marcar"><input type="checkbox" id="cronometro"> ⏱️ Marcar o tempo gasto</label>
+      <label class="marcar"><input type="checkbox" id="cronometro"> Marcar o tempo gasto</label>
       <label id="campo-meta" hidden>Meta em minutos (opcional) <input type="number" id="meta" min="1"><small id="meta-em-horas"></small></label>
       <button class="principal">Salvar</button>
       <button type="button" id="cancelar">Cancelar</button>
@@ -130,15 +129,15 @@
       <input id="nova-categoria" placeholder="Nova categoria" maxlength="30" required>
       <button class="principal">Adicionar</button>
     </form>
-    <button id="restaurar-categorias">↩️ Restaurar categorias padrão</button>
+    <button id="restaurar-categorias">Restaurar categorias padrão</button>
     <button data-fechar>Fechar</button>
   </dialog>
 
   <dialog id="janela-todas">
     <h3>Todas as tarefas</h3>
-    <h4>🔁 Recorrentes</h4>
+    <h4>Recorrentes</h4>
     <ul id="lista-recorrentes"></ul>
-    <h4>📌 Únicas</h4>
+    <h4>Únicas</h4>
     <ul id="lista-unicas"></ul>
     <button data-fechar>Fechar</button>
   </dialog>
@@ -154,14 +153,33 @@
   </dialog>
 
   <nav class="barra">
-    <button id="abrir-todas">📋<br>Tarefas</button>
-    <button id="nova">＋ Nova tarefa</button>
-    <button id="abrir-categorias">🏷️<br>Categorias</button>
+    <button id="nova" data-icone="mais">Nova tarefa</button>
   </nav>
+
+  <!-- Barra lateral: atalhos e resumo -->
+  <div class="fundo-lateral" id="fundo-lateral" hidden></div>
+  <aside class="lateral" id="lateral">
+    <h2>Minha Rotina</h2>
+    <button id="ir-hoje" data-icone="calendario">Hoje</button>
+    <button id="abrir-todas" data-icone="lista">Todas as tarefas</button>
+    <button id="abrir-categorias" data-icone="etiqueta">Categorias</button>
+    <button id="abrir-cores" data-icone="cores">Cores</button>
+    <h3>Resumo</h3>
+    <dl id="numeros"></dl>
+  </aside>
+
+  <!-- Confirmações e avisos do próprio app -->
+  <dialog id="janela-aviso">
+    <h3 id="aviso-titulo"></h3>
+    <p id="aviso-texto"></p>
+    <input id="aviso-campo">
+    <button id="aviso-sim" class="principal"></button>
+    <button id="aviso-nao">Cancelar</button>
+  </dialog>
 
   <footer id="versao"></footer>
 
-  <script src="app.js?v=22"></script>
-  <script src="tema.js?v=22"></script>
+  <script src="app.js?v=23"></script>
+  <script src="tema.js?v=23"></script>
 </body>
 </html>

@@ -37,7 +37,7 @@ function aplicarTema() {
   }
   pagina.style.setProperty("--texto-destaque", contraste(atuais.destaque));
   pagina.style.colorScheme = tema === "escuro" ? "dark" : "light"; // campos e calendário do sistema
-  el("tema").textContent = tema === "escuro" ? "☀️" : "🌙";
+  el("tema").innerHTML = icone(tema === "escuro" ? "sol" : "lua");
 }
 
 // Mostra, nos seletores, as cores que estão em uso
