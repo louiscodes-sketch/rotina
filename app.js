@@ -426,6 +426,8 @@ function abrirAviso(op) {
   el("aviso-campo").value = op.campo || "";
   el("aviso-cor").hidden = op.cor === undefined;
   el("aviso-cor").value = op.cor || "#000000";
+  el("aviso-numero").hidden = op.numero === undefined;
+  el("aviso-numero").value = op.numero || 1;
   el("aviso-sim").textContent = op.botao || "Entendi";
   el("aviso-sim").classList.toggle("perigo", Boolean(op.perigo));
   el("aviso-nao").hidden = !op.aoConfirmar; // aviso simples não tem Cancelar
@@ -434,7 +436,7 @@ function abrirAviso(op) {
 }
 el("aviso-sim").addEventListener("click", function () {
   el("janela-aviso").close();
-  if (aoConfirmar) aoConfirmar(el("aviso-campo").value.trim(), el("aviso-cor").value);
+  if (aoConfirmar) aoConfirmar(el("aviso-campo").value.trim(), el("aviso-cor").value, Number(el("aviso-numero").value));
 });
 el("aviso-nao").addEventListener("click", function () { el("janela-aviso").close(); });
 
@@ -468,11 +470,10 @@ function desenharNumeros() {
   const feitas = doDia.filter(function (t) { return estaFeita(t, hojeTexto); }).length;
   const atrasadas = tarefas.filter(function (t) { return !textoRepeticao(t) && !t.concluidaEm && t.data < hojeTexto; }).length;
   const recorrentes = tarefas.filter(function (t) { return textoRepeticao(t); }).length;
-  const total = tarefas.reduce(function (soma, t) { return soma + tempoTotal(t); }, 0);
 
   el("numeros").innerHTML = "";
   [["Feitas hoje", feitas + " de " + doDia.length], ["Atrasadas", atrasadas],
-   ["Recorrentes", recorrentes], ["Tempo registrado", textoMinutos(Math.floor(total / 60))]].forEach(function (par) {
+   ["Recorrentes", recorrentes]].forEach(function (par) {
     const linha = document.createElement("div");
     const nome = document.createElement("dt");
     const valor = document.createElement("dd");
@@ -481,6 +482,7 @@ function desenharNumeros() {
     linha.append(nome, valor);
     el("numeros").append(linha);
   });
+  desenharResumoMetas();
 }
 
 // ===== PERÍODOS (criar, editar, excluir) =====
@@ -576,6 +578,137 @@ el("restaurar-periodos").addEventListener("click", function () {
 el("abrir-periodos").addEventListener("click", function () {
   desenharPeriodos();
   el("janela-periodos").showModal();
+});
+
+// ===== METAS (semana, mês e ano) =====
+let metas = JSON.parse(localStorage.getItem("metas")) || [];
+let abaMeta = "semana";     // qual aba está aberta
+let refMeta = new Date();   // uma data dentro do período mostrado
+
+// Identifica o período: a segunda-feira da semana, "2026-12" ou "2026"
+function chaveMeta(tipo, data) {
+  if (tipo === "semana") {
+    const d = new Date(data);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // volta até a segunda
+    return paraTexto(d);
+  }
+  return paraTexto(data).slice(0, tipo === "mes" ? 7 : 4);
+}
+
+function nomeDaMeta(tipo, data) {
+  if (tipo === "ano") return "Ano de " + data.getFullYear();
+  if (tipo === "mes") return data.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const domingo = new Date(chaveMeta("semana", data) + "T00:00");
+  domingo.setDate(domingo.getDate() + 6);
+  return diaMes(chaveMeta("semana", data)) + " a " + diaMes(paraTexto(domingo));
+}
+
+function guardarMetas() {
+  localStorage.setItem("metas", JSON.stringify(metas));
+  desenharMetas();
+  desenharNumeros(); // atualiza a barra lateral
+}
+
+function desenharMetas() {
+  document.querySelectorAll("[data-aba]").forEach(function (b) {
+    b.classList.toggle("ativa", b.dataset.aba === abaMeta);
+  });
+  el("nome-meta").textContent = nomeDaMeta(abaMeta, refMeta);
+  el("lista-metas").innerHTML = "";
+  const chave = chaveMeta(abaMeta, refMeta);
+
+  metas.filter(function (m) { return m.tipo === abaMeta && m.chave === chave; }).forEach(function (meta) {
+    const pronta = meta.feito >= meta.alvo;
+    const item = document.createElement("li");
+    if (pronta) item.classList.add("concluida");
+
+    const botao = document.createElement("button"); // cada toque soma 1
+    botao.className = "feito";
+    botao.setAttribute("aria-label", "Marcar progresso");
+    botao.textContent = pronta ? "✓" : (meta.alvo > 1 ? meta.feito + "/" + meta.alvo : "");
+    botao.addEventListener("click", function () {
+      meta.feito = pronta ? 0 : meta.feito + 1;
+      guardarMetas();
+    });
+
+    const nome = document.createElement("span");
+    nome.className = "texto nome";
+    nome.textContent = meta.titulo;
+
+    item.append(botao, nome, menuDeOpcoes("Opções da meta", function () {
+      abrirAviso({ titulo: "Editar meta", campo: meta.titulo, numero: meta.alvo, botao: "Salvar",
+        aoConfirmar: function (titulo, cor, alvo) {
+          if (titulo) meta.titulo = titulo;
+          meta.alvo = Math.max(1, alvo || 1);
+          guardarMetas();
+        } });
+    }, function () {
+      abrirAviso({ titulo: "Excluir meta?", texto: meta.titulo + " será apagada.", botao: "Excluir", perigo: true,
+        aoConfirmar: function () {
+          metas = metas.filter(function (m) { return m.id !== meta.id; });
+          guardarMetas();
+        } });
+    }));
+    el("lista-metas").append(item);
+  });
+}
+
+// Progresso das metas atuais na barra lateral; tocar abre a aba
+function desenharResumoMetas() {
+  el("resumo-metas").innerHTML = "";
+  [["semana", "Semana"], ["mes", "Mês"], ["ano", "Ano"]].forEach(function (par) {
+    const chave = chaveMeta(par[0], new Date());
+    const lista = metas.filter(function (m) { return m.tipo === par[0] && m.chave === chave; });
+    const feitas = lista.filter(function (m) { return m.feito >= m.alvo; }).length;
+
+    const botao = document.createElement("button");
+    botao.className = "meta-resumo";
+    const nome = document.createElement("span");
+    const conta = document.createElement("span");
+    const trilho = document.createElement("span");
+    const barra = document.createElement("span");
+    nome.textContent = par[1];
+    conta.textContent = lista.length ? feitas + " de " + lista.length : "criar";
+    trilho.className = "linha";
+    barra.style.width = (lista.length ? (feitas / lista.length) * 100 : 0) + "%";
+    trilho.append(barra);
+    botao.append(nome, conta, trilho);
+    botao.addEventListener("click", function () {
+      abaMeta = par[0];
+      refMeta = new Date();
+      desenharMetas();
+      el("janela-metas").showModal();
+    });
+    el("resumo-metas").append(botao);
+  });
+}
+
+document.querySelectorAll("[data-aba]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    abaMeta = b.dataset.aba;
+    refMeta = new Date();
+    desenharMetas();
+  });
+});
+
+function moverMeta(passo) {
+  if (abaMeta === "semana") refMeta.setDate(refMeta.getDate() + 7 * passo);
+  else if (abaMeta === "mes") refMeta.setMonth(refMeta.getMonth() + passo, 1);
+  else refMeta.setFullYear(refMeta.getFullYear() + passo);
+  desenharMetas();
+}
+el("meta-anterior").addEventListener("click", function () { moverMeta(-1); });
+el("meta-proximo").addEventListener("click", function () { moverMeta(1); });
+
+el("form-meta").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+  const titulo = el("nova-meta").value.trim();
+  if (titulo) {
+    metas.push({ id: Date.now(), tipo: abaMeta, chave: chaveMeta(abaMeta, refMeta), titulo: titulo,
+      alvo: Math.max(1, Number(el("alvo-meta").value) || 1), feito: 0 });
+  }
+  el("form-meta").reset();
+  guardarMetas();
 });
 
 // ===== CRONÔMETRO =====
@@ -1022,4 +1155,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 24";
+el("versao").textContent = "versão 25";
