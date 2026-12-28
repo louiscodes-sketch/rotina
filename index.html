@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
   <header>
@@ -68,10 +68,13 @@
         <select id="periodo"></select>
       </label>
       <div class="horarios">
-        <label>Início (opcional) <input type="time" id="hora"></label>
-        <label>Término (opcional) <input type="time" id="fim"></label>
+        <label>Hora inicial <input type="time" id="hora"></label>
+        <label>Hora final <input type="time" id="fim"></label>
       </div>
-      <label>Data (ou dia de início) <input type="date" id="data" required></label>
+      <div class="horarios">
+        <label>Data de início <input type="date" id="data" required></label>
+        <label>Término (opcional) <input type="date" id="data-fim"></label>
+      </div>
       <label>Repetir
         <select id="repetir">
           <option value="nunca">Não repete (tarefa única)</option>
@@ -207,7 +210,7 @@
 
   <footer id="versao"></footer>
 
-  <script src="app.js?v=25"></script>
-  <script src="tema.js?v=25"></script>
+  <script src="app.js?v=26"></script>
+  <script src="tema.js?v=26"></script>
 </body>
 </html>

@@ -47,6 +47,7 @@ let mesVisivel = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
 // Responde: esta tarefa acontece nesta data?
 function aconteceEm(tarefa, data) {
   if (data < tarefa.data) return false; // ainda não começou
+  if (textoRepeticao(tarefa) && tarefa.dataFim && data > tarefa.dataFim) return false; // já terminou
   if (tarefa.repetir === "diaria") return true;
   if (tarefa.repetir === "semanal") {
     return tarefa.dias.includes(new Date(data + "T00:00").getDay());
@@ -58,7 +59,9 @@ function aconteceEm(tarefa, data) {
   }
   // Tarefa única: passa para os dias seguintes (até hoje) enquanto não for concluída
   const hojeTexto = paraTexto(new Date());
-  if (data > (tarefa.data > hojeTexto ? tarefa.data : hojeTexto)) return false;
+  let ate = tarefa.data > hojeTexto ? tarefa.data : hojeTexto;
+  if (tarefa.dataFim && tarefa.dataFim > ate) ate = tarefa.dataFim; // com prazo, aparece até ele
+  if (data > ate) return false;
   return data === tarefa.data || !tarefa.concluidaEm || data <= tarefa.concluidaEm;
 }
 
@@ -199,20 +202,22 @@ function desenharTarefas() {
       total = tarefa.itens.length;
       feitos = tarefa.itens.filter(function (i) { return marcados.includes(i); }).length;
     }
+    if (tarefa.dataFim) categoria.textContent += " · até " + diaMes(tarefa.dataFim);
     const porTempo = metaAtingida(tarefa, diaEscolhido);
     const concluida = porTempo || feitos === total;
 
     // Atrasada: única que veio de um dia anterior, ou horário que já passou
     const unica = !textoRepeticao(tarefa);
-    const veioDeAntes = unica && diaEscolhido > tarefa.data;
+    const dataLimite = unica ? tarefa.dataFim || tarefa.data : diaEscolhido; // prazo final
+    const veioDeAntes = unica && diaEscolhido > dataLimite;
     const prazo = tarefa.fim || tarefa.hora;
-    const limite = new Date((unica ? tarefa.data : diaEscolhido) + "T" + prazo);
+    const limite = new Date(dataLimite + "T" + prazo);
     // Ex.: 22:00 até 06:00 termina no dia seguinte
     if (tarefa.fim && tarefa.hora && tarefa.fim < tarefa.hora) limite.setDate(limite.getDate() + 1);
     const atrasada = !concluida && (veioDeAntes || (Boolean(prazo) && limite < new Date()));
     if (atrasada) {
       item.classList.add("atrasada");
-      categoria.textContent += " · Atrasada" + (veioDeAntes ? " desde " + diaMes(tarefa.data) : "");
+      categoria.textContent += " · Atrasada" + (veioDeAntes ? " desde " + diaMes(dataLimite) : "");
     }
 
     // Botão redondo: ○ simples, 1/3 com contagem, ✓ concluída
@@ -288,8 +293,11 @@ function marcar(tarefa, valor) {
 function diaDaNota(tarefa) {
   if (aconteceEm(tarefa, diaEscolhido)) return diaEscolhido;
   const d = new Date(tarefa.data + "T00:00");
-  while (!aconteceEm(tarefa, paraTexto(d))) d.setDate(d.getDate() + 1);
-  return paraTexto(d);
+  for (let i = 0; i < 400; i++) { // limite para nunca ficar procurando para sempre
+    if (aconteceEm(tarefa, paraTexto(d))) return paraTexto(d);
+    d.setDate(d.getDate() + 1);
+  }
+  return tarefa.data;
 }
 
 // Notas antigas (uma para todos os dias) passam para o primeiro dia da tarefa
@@ -468,7 +476,7 @@ function desenharNumeros() {
   const hojeTexto = paraTexto(new Date());
   const doDia = tarefas.filter(function (t) { return aconteceEm(t, hojeTexto); });
   const feitas = doDia.filter(function (t) { return estaFeita(t, hojeTexto); }).length;
-  const atrasadas = tarefas.filter(function (t) { return !textoRepeticao(t) && !t.concluidaEm && t.data < hojeTexto; }).length;
+  const atrasadas = tarefas.filter(function (t) { return !textoRepeticao(t) && !t.concluidaEm && (t.dataFim || t.data) < hojeTexto; }).length;
   const recorrentes = tarefas.filter(function (t) { return textoRepeticao(t); }).length;
 
   el("numeros").innerHTML = "";
@@ -872,6 +880,8 @@ function abrirFormulario(tarefa) {
   periodos.forEach(function (p) { el("periodo").append(new Option(p.nome, p.id)); });
   editando = tarefa ? tarefa.id : null;
   el("data").value = tarefa ? tarefa.data : diaEscolhido;
+  el("data-fim").value = (tarefa && tarefa.dataFim) || "";
+  el("data-fim").min = el("data").value; // término não pode ser antes do início
   if (tarefa) {
     el("texto").value = tarefa.titulo;
     el("categoria").value = tarefa.categoria;
@@ -928,7 +938,11 @@ el("tipo").addEventListener("change", mostrarCampos);
 el("repetir").addEventListener("change", mostrarCampos);
 
 // "submit" acontece ao tocar em Salvar
-el("formulario").addEventListener("submit", function () {
+el("data").addEventListener("change", function () {
+  el("data-fim").min = el("data").value;
+});
+
+el("formulario").addEventListener("submit", function (evento) {
   const data = el("data").value;
 
   // Junta os dias marcados; se nenhum, usa o dia da semana da data
@@ -956,10 +970,17 @@ el("formulario").addEventListener("submit", function () {
     hora: el("hora").value,
     fim: el("fim").value,
     data: data,
+    dataFim: el("data-fim").value,
     repetir: el("repetir").value,
     dias: dias,
     intervalo: Math.max(1, Number(el("intervalo").value) || 1) // nunca menor que 1
   };
+  if (!aconteceEm(nova, diaDaNota(nova))) { // nenhum dia no intervalo
+    evento.preventDefault(); // mantém o formulário aberto
+    abrirAviso({ titulo: "Nenhum dia cai nesse intervalo", texto: "Confira os dias escolhidos e a data de término." });
+    return;
+  }
+
   if (editando !== null) {
     // Troca só a tarefa com este id; as outras continuam iguais
     tarefas = tarefas.map(function (t) {
@@ -1095,6 +1116,7 @@ function desenharTodas() {
     if (quantas) detalhe.textContent += " · " + quantas + " nota(s)";
     texto.className = "texto";
     texto.append(tarefa.titulo, detalhe);
+    if (tarefa.dataFim) detalhe.textContent += " · até " + diaMes(tarefa.dataFim);
     emEtiquetas(detalhe);
     item.append(texto, criarMenu(tarefa));
     el(repeticao ? "lista-recorrentes" : "lista-unicas").append(item);
@@ -1155,4 +1177,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 25";
+el("versao").textContent = "versão 26";
