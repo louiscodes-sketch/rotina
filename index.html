@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Rotina</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
   <header>
@@ -49,9 +49,12 @@
           <option value="simples">Simples (uma vez no dia)</option>
           <option value="vezes">Várias vezes no dia</option>
           <option value="lista">Lista de atividades</option>
+          <option value="max-vezes">Evitar: limite de vezes</option>
+          <option value="max-tempo">Evitar: limite de tempo</option>
         </select>
       </label>
       <label id="campo-vezes" hidden>Quantas vezes por dia? <input type="number" id="vezes" min="2" value="3"></label>
+      <label id="campo-limite" hidden><span id="rotulo-limite"></span> <input type="number" id="limite" min="0" value="0"></label>
       <label id="campo-itens" hidden>Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
       <label>Categoria
         <select id="categoria"></select>
@@ -97,7 +100,7 @@
       <!-- Só aparece em "A cada X dias" -->
       <label id="campo-intervalo">A cada quantos dias? <input type="number" id="intervalo" min="1" value="3"></label>
       <label>Nota (só para este dia) <textarea id="nota" rows="2"></textarea></label>
-      <label class="marcar"><input type="checkbox" id="cronometro"> Marcar o tempo gasto</label>
+      <label class="marcar" id="campo-cronometro"><input type="checkbox" id="cronometro"> Marcar o tempo gasto</label>
       <label id="campo-meta" hidden>Meta em minutos (opcional) <input type="number" id="meta" min="1"><small id="meta-em-horas"></small></label>
       <button class="principal">Salvar</button>
       <button type="button" id="cancelar">Cancelar</button>
@@ -211,7 +214,7 @@
 
   <footer id="versao"></footer>
 
-  <script src="app.js?v=27"></script>
-  <script src="tema.js?v=27"></script>
+  <script src="app.js?v=28"></script>
+  <script src="tema.js?v=28"></script>
 </body>
 </html>

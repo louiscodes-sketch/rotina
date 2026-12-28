@@ -48,13 +48,15 @@ let mesVisivel = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
 function aconteceEm(tarefa, data) {
   if (data < tarefa.data) return false; // ainda não começou
   if (textoRepeticao(tarefa) && tarefa.dataFim && data > tarefa.dataFim) return false; // já terminou
+  // Evitar não acumula: vale só no próprio dia
+  if (negativa(tarefa)) return textoRepeticao(tarefa) ? programada(tarefa, data) : data === tarefa.data;
   if (textoRepeticao(tarefa)) {
     if (programada(tarefa, data)) return true;
     // Não é dia marcado: mostra a data anterior se ficou pendente (até hoje)
     if (data > paraTexto(new Date())) return false;
     const dia = ocorrencia(tarefa, data);
     if (!dia) return false;
-    const resolvida = estaFeita(tarefa, dia) || foiPulada(tarefa, dia);
+    const resolvida = estaFeita(tarefa, dia) || foiPulada(tarefa, dia) || falhou(tarefa, dia);
     const resolvidaEm = (tarefa.resolvidas || {})[dia] || (resolvida ? dia : "");
     return !resolvidaEm || data <= resolvidaEm;
   }
@@ -89,12 +91,55 @@ function foiPulada(tarefa, data) {
   return (tarefa.puladas || {})[chaveDe(tarefa, data)] !== undefined;
 }
 
+// ===== EVITAR (tarefas negativas) E FALHAS =====
+function negativa(tarefa) {
+  return tarefa.tipo === "max-vezes" || tarefa.tipo === "max-tempo";
+}
+function passouLimite(tarefa, data) {
+  if (tarefa.tipo === "max-vezes") return ((tarefa.feitas || {})[chaveDe(tarefa, data)] || 0) > tarefa.limite;
+  if (tarefa.tipo === "max-tempo") return segundos(tarefa, data) > tarefa.limite * 60;
+  return false;
+}
+function falhaMarcada(tarefa, data) {
+  return (tarefa.falhas || {})[chaveDe(tarefa, data)] !== undefined;
+}
+function falhou(tarefa, data) {
+  return falhaMarcada(tarefa, data) || passouLimite(tarefa, data);
+}
+// Evitar é cumprida quando o dia acaba sem passar do limite
+function cumprida(tarefa, data) {
+  return data < paraTexto(new Date()) && !falhou(tarefa, data) && !foiPulada(tarefa, data);
+}
+
+function pararCronometro(tarefa) {
+  if (!tarefa.rodando) return;
+  const k = tarefa.rodando.data;
+  tarefa.tempos = tarefa.tempos || {};
+  tarefa.tempos[k] = segundos(tarefa, k);
+  delete tarefa.rodando;
+}
+
+function marcarFalha(tarefa) {
+  abrirAviso({ titulo: "Marcar como falha", texto: "Se quiser, anote o que aconteceu.", nota: "", botao: "Falhar", perigo: true,
+    aoConfirmar: function (campo, cor, numero, motivo) {
+      pararCronometro(tarefa);
+      tarefa.falhas = tarefa.falhas || {};
+      tarefa.falhas[chaveDe(tarefa, diaEscolhido)] = motivo;
+      if (tarefa.puladas) delete tarefa.puladas[chaveDe(tarefa, diaEscolhido)];
+      salvarAcao(tarefa);
+    } });
+}
+function desfazerFalha(tarefa) {
+  delete tarefa.falhas[chaveDe(tarefa, diaEscolhido)];
+  salvarAcao(tarefa);
+}
+
 // Anota em que dia a tarefa foi resolvida (feita ou pulada), ou desfaz
 function salvarAcao(tarefa) {
   if (textoRepeticao(tarefa)) {
     const dia = chaveDe(tarefa, diaEscolhido);
     tarefa.resolvidas = tarefa.resolvidas || {};
-    if (estaFeita(tarefa, diaEscolhido) || foiPulada(tarefa, diaEscolhido)) {
+    if (estaFeita(tarefa, diaEscolhido) || foiPulada(tarefa, diaEscolhido) || falhou(tarefa, diaEscolhido)) {
       tarefa.resolvidas[dia] = tarefa.resolvidas[dia] || diaEscolhido;
     } else {
       delete tarefa.resolvidas[dia];
@@ -109,7 +154,8 @@ function pular(tarefa) {
     aoConfirmar: function (campo, cor, numero, motivo) {
       tarefa.puladas = tarefa.puladas || {};
       tarefa.puladas[chaveDe(tarefa, diaEscolhido)] = motivo;
-      delete tarefa.rodando; // para o cronômetro
+      pararCronometro(tarefa);
+      if (tarefa.falhas) delete tarefa.falhas[chaveDe(tarefa, diaEscolhido)];
       salvarAcao(tarefa);
     } });
 }
@@ -212,6 +258,11 @@ function criarMenu(tarefa, noDia) {
     });
   });
   if (noDia) { // na tela do dia, o menu também pula a tarefa
+    const registrada = falhaMarcada(tarefa, diaEscolhido);
+    const falhar = document.createElement("button");
+    falhar.textContent = registrada ? "Desfazer falha" : "Falhar";
+    falhar.addEventListener("click", function () { (registrada ? desfazerFalha : marcarFalha)(tarefa); });
+    acoes.querySelector(".menu").prepend(falhar);
     const botao = document.createElement("button");
     const pulada = foiPulada(tarefa, diaEscolhido);
     botao.textContent = pulada ? "Desfazer pulo" : "Pular";
@@ -266,18 +317,19 @@ function desenharTarefas() {
     }
     if (tarefa.dataFim) categoria.textContent += " · até " + diaMes(tarefa.dataFim);
     const porTempo = metaAtingida(tarefa, diaEscolhido);
-    const concluida = porTempo || feitos === total;
+    const concluida = negativa(tarefa) ? cumprida(tarefa, diaEscolhido) : porTempo || feitos === total;
 
     // Atrasada: única que veio de um dia anterior, ou horário que já passou
     const unica = !textoRepeticao(tarefa);
     const dataLimite = unica ? tarefa.dataFim || tarefa.data : chaveDe(tarefa, diaEscolhido); // prazo
     const veioDeAntes = diaEscolhido > dataLimite;
     const pulada = foiPulada(tarefa, diaEscolhido);
+    const falha = falhou(tarefa, diaEscolhido);
     const prazo = tarefa.fim || tarefa.hora;
     const limite = new Date(dataLimite + "T" + prazo);
     // Ex.: 22:00 até 06:00 termina no dia seguinte
     if (tarefa.fim && tarefa.hora && tarefa.fim < tarefa.hora) limite.setDate(limite.getDate() + 1);
-    const atrasada = !concluida && !pulada && (veioDeAntes || (Boolean(prazo) && limite < new Date()));
+    const atrasada = !concluida && !pulada && !falha && !negativa(tarefa) && (veioDeAntes || (Boolean(prazo) && limite < new Date()));
     if (atrasada) {
       item.classList.add("atrasada");
       categoria.textContent += " · Atrasada" + (veioDeAntes ? " desde " + diaMes(dataLimite) : "");
@@ -287,9 +339,13 @@ function desenharTarefas() {
     const feito = document.createElement("button");
     feito.className = "feito";
     feito.setAttribute("aria-label", "Marcar como feita");
-    feito.textContent = concluida ? "✓" : (tipo === "simples" ? "" : feitos + "/" + total);
+    const vezesHoje = typeof registro === "number" ? registro : 0;
+    feito.textContent = concluida ? "✓" : (tipo === "simples" || tipo === "max-tempo" ? "" : tipo === "max-vezes" ? vezesHoje + "/" + tarefa.limite : feitos + "/" + total);
     feito.addEventListener("click", function () {
       if (pulada) return desfazerPulo(tarefa);
+      if (falhaMarcada(tarefa, diaEscolhido)) return desfazerFalha(tarefa);
+      if (tipo === "max-vezes") return marcar(tarefa, falha ? 0 : vezesHoje + 1); // soma 1; falhou, zera
+      if (tipo === "max-tempo") return abrirAviso({ titulo: "Tarefa a evitar", texto: "Ela se cumpre sozinha se o dia acabar sem passar do limite." });
       if (porTempo) {
         abrirAviso({ titulo: "Meta batida", texto: "Para desfazer, use Zerar ou Digitar." });
         return;
@@ -337,7 +393,23 @@ function desenharTarefas() {
       item.classList.add("concluida");
       const resolvidaEm = unica ? tarefa.concluidaEm : (tarefa.resolvidas || {})[chaveDe(tarefa, diaEscolhido)];
       const outroDia = resolvidaEm && resolvidaEm !== diaEscolhido;
-      categoria.textContent += " · Feita" + (outroDia ? " em " + diaMes(resolvidaEm) : "");
+      categoria.textContent += (negativa(tarefa) ? " · Cumprida" : " · Feita") + (outroDia ? " em " + diaMes(resolvidaEm) : "");
+    }
+    if (negativa(tarefa)) {
+      categoria.textContent += " · Evitar: máx. " + (tipo === "max-vezes" ? tarefa.limite + "x" : textoMinutos(tarefa.limite));
+      if (!concluida && !falha && !pulada) item.classList.add("evitando");
+    }
+    if (falha) {
+      item.classList.add("falhou");
+      feito.textContent = "✕";
+      categoria.textContent += " · Falha";
+      const relato = (tarefa.falhas || {})[chaveDe(tarefa, diaEscolhido)];
+      if (relato) {
+        const p = document.createElement("p");
+        p.className = "nota";
+        p.textContent = "Motivo: " + relato;
+        texto.append(p);
+      }
     }
     if (pulada) {
       item.classList.add("pulada");
@@ -409,8 +481,8 @@ function diaMes(data) {
 function atualizarUnicas() {
   let mudou = false;
   tarefas.forEach(function (t) {
-    if (textoRepeticao(t)) return;
-    const pronta = estaFeita(t, diaEscolhido) || foiPulada(t, diaEscolhido);
+    if (textoRepeticao(t) || negativa(t)) return;
+    const pronta = estaFeita(t, diaEscolhido) || foiPulada(t, diaEscolhido) || falhou(t, diaEscolhido);
     if (pronta && !t.concluidaEm) {
       t.concluidaEm = diaEscolhido < t.data ? t.data : diaEscolhido;
       mudou = true;
@@ -472,7 +544,7 @@ function emEtiquetas(elemento) {
 
 // Quadro do topo: progresso do dia e a hora atual (sol ou lua)
 function atualizarResumo() {
-  const total = document.querySelectorAll("section li:not(.pulada)").length;
+  const total = document.querySelectorAll("section li:not(.pulada):not(.evitando)").length;
   const feitas = document.querySelectorAll("section li.concluida").length;
   el("contagem").textContent = total === 0 ? "Nada planejado para este dia"
     : feitas === total ? "Tudo feito!" : feitas + " de " + total + " feitas";
@@ -552,11 +624,11 @@ function tempoTotal(tarefa) {
 
 function desenharNumeros() {
   const hojeTexto = paraTexto(new Date());
-  const doDia = tarefas.filter(function (t) { return aconteceEm(t, hojeTexto) && !foiPulada(t, hojeTexto); });
+  const doDia = tarefas.filter(function (t) { return aconteceEm(t, hojeTexto) && !foiPulada(t, hojeTexto) && (!negativa(t) || falhou(t, hojeTexto)); });
   const feitas = doDia.filter(function (t) { return estaFeita(t, hojeTexto); }).length;
   const atrasadas = tarefas.filter(function (t) {
-    if (!textoRepeticao(t)) return !t.concluidaEm && (t.dataFim || t.data) < hojeTexto;
-    return aconteceEm(t, hojeTexto) && chaveDe(t, hojeTexto) < hojeTexto && !estaFeita(t, hojeTexto) && !foiPulada(t, hojeTexto);
+    if (!textoRepeticao(t)) return !negativa(t) && !t.concluidaEm && (t.dataFim || t.data) < hojeTexto;
+    return aconteceEm(t, hojeTexto) && chaveDe(t, hojeTexto) < hojeTexto && !estaFeita(t, hojeTexto) && !foiPulada(t, hojeTexto) && !falhou(t, hojeTexto);
   }).length;
   const recorrentes = tarefas.filter(function (t) { return textoRepeticao(t); }).length;
 
@@ -828,6 +900,9 @@ function textoMinutos(min) {
 
 function textoTempo(tarefa, data) {
   const s = segundos(tarefa, data);
+  if (tarefa.tipo === "max-tempo") {
+    return formatar(s) + " de no máximo " + textoMinutos(tarefa.limite) + (s > tarefa.limite * 60 ? " — passou!" : "");
+  }
   if (!tarefa.meta) return formatar(s);
   return formatar(s) + " de " + textoMinutos(tarefa.meta) + (s >= tarefa.meta * 60 ? " — meta batida" : "");
 }
@@ -916,6 +991,10 @@ setInterval(function () {
   document.querySelectorAll(".rodando").forEach(function (visor) {
     const tarefa = tarefas.find(function (t) { return String(t.id) === visor.dataset.id; });
     if (!tarefa) return;
+    if (tarefa.tipo === "max-tempo" && passouLimite(tarefa, diaEscolhido) && !visor.textContent.includes("passou")) {
+      salvarAcao(tarefa); // estourou o limite: vira falha na hora
+      return;
+    }
     if (metaAtingida(tarefa, diaEscolhido) && !visor.textContent.includes("meta batida")) {
       salvarAcao(tarefa); // bateu a meta agora: redesenha já como concluída
       return;
@@ -969,6 +1048,7 @@ function abrirFormulario(tarefa) {
     el("nota").value = (tarefa.notas || {})[diaDaNota(tarefa)] || "";
     el("cronometro").checked = Boolean(tarefa.cronometro);
     el("meta").value = tarefa.meta || "";
+    el("limite").value = tarefa.limite || 0;
     el("periodo").value = tarefa.periodo;
     el("prioridade").value = tarefa.prioridade || "";
     el("hora").value = tarefa.hora || "";
@@ -1009,6 +1089,12 @@ function mostrarCampos() {
 
   el("campo-meta").hidden = !el("cronometro").checked;
   el("meta").disabled = !el("cronometro").checked;
+  const evitar = formato === "max-vezes" || formato === "max-tempo";
+  el("campo-limite").hidden = !evitar;
+  el("limite").disabled = !evitar;
+  el("rotulo-limite").textContent = formato === "max-tempo" ? "No máximo quantos minutos por dia?" : "No máximo quantas vezes por dia?";
+  el("campo-cronometro").hidden = evitar;
+  if (evitar) el("campo-meta").hidden = true;
   mostrarMetaEmHoras();
 }
 el("cronometro").addEventListener("change", mostrarCampos);
@@ -1035,8 +1121,9 @@ el("formulario").addEventListener("submit", function (evento) {
   const tipo = el("tipo").value === "lista" && itens.length === 0 ? "simples" : el("tipo").value;
 
   const nova = {
-    cronometro: el("cronometro").checked,
-    meta: Number(el("meta").value) || 0, // 0 = sem meta
+    cronometro: tipo === "max-tempo" || (tipo !== "max-vezes" && el("cronometro").checked),
+    meta: tipo.startsWith("max") ? 0 : Number(el("meta").value) || 0, // 0 = sem meta
+    limite: Math.max(0, Number(el("limite").value) || 0),
     tipo: tipo,
     vezes: Math.max(2, Number(el("vezes").value) || 2),
     itens: itens,
@@ -1155,6 +1242,7 @@ el("form-categoria").addEventListener("submit", function (evento) {
 // ===== TELA COM TODAS AS TAREFAS =====
 // A tarefa foi concluída nesta data?
 function estaFeita(tarefa, data) {
+  if (negativa(tarefa)) return cumprida(tarefa, data);
   if (metaAtingida(tarefa, data)) return true;
   const registro = (tarefa.feitas || {})[chaveDe(tarefa, data)];
   if (tarefa.tipo === "lista") {
@@ -1182,7 +1270,7 @@ function desenharTodas() {
       const dias = datas.filter(function (d) { return estaFeita(tarefa, d); });
       situacao = " · feita em " + dias.length + " dia(s)";
     } else {
-      situacao = foiPulada(tarefa, tarefa.data) ? "" : tarefa.concluidaEm ? " · Feita em " + diaMes(tarefa.concluidaEm) : " · pendente";
+      situacao = foiPulada(tarefa, tarefa.data) || falhou(tarefa, tarefa.data) ? "" : tarefa.concluidaEm ? " · Feita em " + diaMes(tarefa.concluidaEm) : " · pendente";
     }
 
     detalhe.textContent = textoPrioridade(tarefa) + (tarefa.categoria || "Sem categoria") + " · " + nomeDoPeriodo(tarefa.periodo) + (textoHorario(tarefa) ? " · " + textoHorario(tarefa) : "") + " · " +
@@ -1194,6 +1282,9 @@ function desenharTodas() {
     if (quantas) detalhe.textContent += " · " + quantas + " nota(s)";
     texto.className = "texto";
     texto.append(tarefa.titulo, detalhe);
+    if (negativa(tarefa)) detalhe.textContent += " · a evitar";
+    const falhas = Object.keys(tarefa.falhas || {}).length;
+    if (falhas) detalhe.textContent += " · " + falhas + " falha(s)";
     const puladas = Object.keys(tarefa.puladas || {}).length;
     if (puladas) detalhe.textContent += " · pulada " + puladas + "x";
     if (tarefa.dataFim) detalhe.textContent += " · até " + diaMes(tarefa.dataFim);
@@ -1257,4 +1348,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 27";
+el("versao").textContent = "versão 28";

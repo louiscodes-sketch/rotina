@@ -174,3 +174,9 @@ section li.pulada { opacity: .75; border-left-style: dashed; }
 .pulada .nome { text-decoration: line-through; }
 .pulada .feito { border-style: dashed; }
 #aviso-nota { margin-bottom: 10px; }
+
+/* Falha e tarefas a evitar */
+section li.falhou { background: #e5484d1a; }
+.falhou .feito { background: #d93d42; border-color: #d93d42; color: #fff; }
+.falhou .nome { opacity: .7; }
+.evitando .feito { border-style: dotted; }
