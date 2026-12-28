@@ -168,3 +168,9 @@ dd { margin: 0; font-weight: 800; }
 .meta-resumo span:nth-child(2) { font-size: 13px; opacity: .7; }
 .meta-resumo .linha { grid-column: 1 / -1; display: block; height: 6px; border-radius: 9px; background: #8883; overflow: hidden; }
 .meta-resumo .linha span { display: block; height: 100%; background: var(--destaque); }
+
+/* Tarefa pulada */
+section li.pulada { opacity: .75; border-left-style: dashed; }
+.pulada .nome { text-decoration: line-through; }
+.pulada .feito { border-style: dashed; }
+#aviso-nota { margin-bottom: 10px; }
