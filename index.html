@@ -1,220 +1,212 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Minha Rotina</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=28">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Minha Rotina</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="style.css?v=29" rel="stylesheet"/>
 </head>
 <body>
-  <header>
-    <button id="abrir-menu" data-icone="menu" aria-label="Abrir barra lateral"></button>
-    <h1>Minha Rotina</h1>
-    <button id="tema" aria-label="Alternar claro e escuro"></button>
-  </header>
-
-
-  <!-- Quadro do dia: título e progresso -->
-  <div class="resumo" id="resumo">
-    <h2 id="titulo-dia"></h2>
-    <p id="contagem"></p>
-    <div class="trilho"><div id="progresso"></div></div>
-  </div>
-
-  <div class="calendario">
-  <!-- Topo do calendário: voltar, nome do mês, avançar -->
-  <div class="mes">
-    <button id="anterior" aria-label="Mês anterior">‹</button>
-    <h2 id="nome-mes"></h2>
-    <button id="proximo" aria-label="Próximo mês">›</button>
-  </div>
-  <div class="grade">
-    <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
-  </div>
-  <!-- Vazio de propósito: o JavaScript cria os dias de cada mês -->
-  <div class="grade" id="calendario"></div>
-  </div>
-
-
-  <!-- O JavaScript cria um cartão para cada período -->
-  <div id="periodos-dia"></div>
-
-  <!-- Janela do formulário: fica escondida até tocar no botão -->
-  <dialog id="janela">
-    <form id="formulario" method="dialog">
-      <label>Tarefa <input id="texto" required></label>
-      <label>Tipo
+<header>
+<button aria-label="Abrir barra lateral" data-icone="menu" id="abrir-menu"></button>
+<h1>Minha Rotina</h1>
+<button aria-label="Alternar claro e escuro" id="tema"></button>
+</header>
+<!-- Quadro do dia: título e progresso -->
+<div class="resumo" id="resumo">
+<h2 id="titulo-dia"></h2>
+<p id="contagem"></p>
+<div class="trilho"><div id="progresso"></div></div>
+</div>
+<div class="calendario">
+<!-- Topo do calendário: voltar, nome do mês, avançar -->
+<div class="mes">
+<button aria-label="Mês anterior" id="anterior">‹</button>
+<h2 id="nome-mes"></h2>
+<button aria-label="Próximo mês" id="proximo">›</button>
+</div>
+<div class="grade">
+<span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+</div>
+<!-- Vazio de propósito: o JavaScript cria os dias de cada mês -->
+<div class="grade" id="calendario"></div>
+</div>
+<!-- O JavaScript cria um cartão para cada período -->
+<div id="periodos-dia"></div>
+<!-- Janela do formulário: fica escondida até tocar no botão -->
+<dialog id="janela">
+<form id="formulario" method="dialog" novalidate=""><h3 id="titulo-form">Nova tarefa</h3>
+<div class="abas etapas"><button data-ir="1" type="button">1. O quê</button><button data-ir="2" type="button">2. Quando</button><button data-ir="3" type="button">3. Detalhes</button></div>
+      <div class="passo" data-passo="1">
+        <label>Tarefa <input id="texto" required=""/></label>
+        <label>Tipo
         <select id="tipo">
-          <option value="simples">Simples (uma vez no dia)</option>
-          <option value="vezes">Várias vezes no dia</option>
-          <option value="lista">Lista de atividades</option>
-          <option value="max-vezes">Evitar: limite de vezes</option>
-          <option value="max-tempo">Evitar: limite de tempo</option>
-        </select>
-      </label>
-      <label id="campo-vezes" hidden>Quantas vezes por dia? <input type="number" id="vezes" min="2" value="3"></label>
-      <label id="campo-limite" hidden><span id="rotulo-limite"></span> <input type="number" id="limite" min="0" value="0"></label>
-      <label id="campo-itens" hidden>Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
-      <label>Categoria
+<option value="simples">Simples (uma vez no dia)</option>
+<option value="vezes">Várias vezes no dia</option>
+<option value="lista">Lista de atividades</option>
+<option value="max-vezes">Evitar: limite de vezes</option>
+<option value="max-tempo">Evitar: limite de tempo</option>
+</select>
+</label>
+        <label hidden="" id="campo-vezes">Quantas vezes por dia? <input id="vezes" min="2" type="number" value="3"/></label>
+        <label hidden="" id="campo-limite"><span id="rotulo-limite"></span> <input id="limite" min="0" type="number" value="0"/></label>
+        <label hidden="" id="campo-itens">Atividades (uma por linha) <textarea id="itens" rows="4"></textarea></label>
+        <div class="horarios"><label>Categoria
         <select id="categoria"></select>
-      </label>
-      <label>Prioridade
+</label><label>Prioridade
         <select id="prioridade">
-          <option value="">Sem prioridade</option>
-          <option value="alta">Alta</option>
-          <option value="media">Média</option>
-          <option value="baixa">Baixa</option>
-        </select>
-      </label>
-      <label>Período
-        <select id="periodo"></select>
-      </label>
-      <div class="horarios">
-        <label>Hora inicial <input type="time" id="hora"></label>
-        <label>Hora final <input type="time" id="fim"></label>
-      </div>
-      <div class="horarios">
-        <label>Data de início <input type="date" id="data" required></label>
-        <label>Término (opcional) <input type="date" id="data-fim"></label>
-      </div>
-      <label>Repetir
+<option value="">Sem prioridade</option>
+<option value="alta">Alta</option>
+<option value="media">Média</option>
+<option value="baixa">Baixa</option>
+</select>
+</label></div></div>
+      <div class="passo" data-passo="2">
+        <div class="horarios">
+<label>Data de início <input id="data" required="" type="date"/></label>
+<label>Término (opcional) <input id="data-fim" type="date"/></label>
+</div>
+        <label>Repetir
         <select id="repetir">
-          <option value="nunca">Não repete (tarefa única)</option>
-          <option value="diaria">Todos os dias</option>
-          <option value="semanal">Em dias da semana</option>
-          <option value="intervalo">A cada X dias</option>
-        </select>
-      </label>
-      <!-- Só aparece em "Em dias da semana". value: 0=domingo, 1=segunda... -->
-      <fieldset id="campo-dias">
-        <legend>Quais dias?</legend>
-        <label><input type="checkbox" name="dia" value="1"> Seg</label>
-        <label><input type="checkbox" name="dia" value="2"> Ter</label>
-        <label><input type="checkbox" name="dia" value="3"> Qua</label>
-        <label><input type="checkbox" name="dia" value="4"> Qui</label>
-        <label><input type="checkbox" name="dia" value="5"> Sex</label>
-        <label><input type="checkbox" name="dia" value="6"> Sáb</label>
-        <label><input type="checkbox" name="dia" value="0"> Dom</label>
-      </fieldset>
-      <!-- Só aparece em "A cada X dias" -->
-      <label id="campo-intervalo">A cada quantos dias? <input type="number" id="intervalo" min="1" value="3"></label>
-      <label>Nota (só para este dia) <textarea id="nota" rows="2"></textarea></label>
-      <label class="marcar" id="campo-cronometro"><input type="checkbox" id="cronometro"> Marcar o tempo gasto</label>
-      <label id="campo-meta" hidden>Meta em minutos (opcional) <input type="number" id="meta" min="1"><small id="meta-em-horas"></small></label>
-      <button class="principal">Salvar</button>
-      <button type="button" id="cancelar">Cancelar</button>
-    </form>
-  </dialog>
-
-  <!-- Janela de cores: cada seletor muda uma parte do app -->
-  <dialog id="janela-cores">
-    <h3>Cores do modo <span id="nome-tema"></span></h3>
-    <label class="cor">Fundo <input type="color" data-cor="fundo"></label>
-    <label class="cor">Cartões <input type="color" data-cor="cartao"></label>
-    <label class="cor">Texto <input type="color" data-cor="texto"></label>
-    <label class="cor">Destaque <input type="color" data-cor="destaque"></label>
-    <button id="padrao">Restaurar padrão</button>
-    <button id="fechar-cores" class="principal">Fechar</button>
-  </dialog>
-
-  <dialog id="janela-categorias">
-    <h3>Categorias</h3>
-    <ul id="lista-categorias"></ul>
-    <form id="form-categoria">
-      <input id="nova-categoria" placeholder="Nova categoria" maxlength="30" required>
-      <button class="principal">Adicionar</button>
-    </form>
-    <button id="restaurar-categorias">Restaurar categorias padrão</button>
-    <button data-fechar>Fechar</button>
-  </dialog>
-
-  <dialog id="janela-todas">
-    <h3>Todas as tarefas</h3>
-    <h4>Recorrentes</h4>
-    <ul id="lista-recorrentes"></ul>
-    <h4>Únicas</h4>
-    <ul id="lista-unicas"></ul>
-    <button data-fechar>Fechar</button>
-  </dialog>
-
-  <dialog id="janela-tempo">
-    <form id="form-tempo" method="dialog">
-      <h3>Quanto tempo você fez?</h3>
-      <label>Horas <input type="number" id="horas" min="0"></label>
-      <label>Minutos <input type="number" id="minutos" min="0"></label>
-      <button class="principal">Salvar</button>
-      <button type="button" data-fechar>Cancelar</button>
-    </form>
-  </dialog>
-
-  <nav class="barra">
-    <button id="nova" data-icone="mais">Nova tarefa</button>
-  </nav>
-
-  <!-- Barra lateral: atalhos e resumo -->
-  <div class="fundo-lateral" id="fundo-lateral" hidden></div>
-  <aside class="lateral" id="lateral">
-    <h2>Minha Rotina</h2>
-    <button id="ir-hoje" data-icone="calendario">Hoje</button>
-    <button id="abrir-todas" data-icone="lista">Todas as tarefas</button>
-    <button id="abrir-categorias" data-icone="etiqueta">Categorias</button>
-    <button id="abrir-periodos" data-icone="relogio">Períodos</button>
-    <button id="abrir-cores" data-icone="cores">Cores</button>
-    <h3>Resumo</h3>
-    <dl id="numeros"></dl>
-    <h3>Metas</h3>
-    <div id="resumo-metas"></div>
-  </aside>
-
-  <!-- Confirmações e avisos do próprio app -->
-  <dialog id="janela-aviso">
-    <h3 id="aviso-titulo"></h3>
-    <p id="aviso-texto"></p>
-    <input id="aviso-campo">
-    <input type="color" id="aviso-cor" aria-label="Cor">
-    <input type="number" id="aviso-numero" min="1" aria-label="Quantas vezes">
-    <textarea id="aviso-nota" rows="3" placeholder="Motivo (opcional)" aria-label="Motivo"></textarea>
-    <button id="aviso-sim" class="principal"></button>
-    <button id="aviso-nao">Cancelar</button>
-  </dialog>
-
-  <dialog id="janela-periodos">
-    <h3>Períodos</h3>
-    <ul id="lista-periodos"></ul>
-    <form id="form-periodo">
-      <input id="novo-periodo" placeholder="Novo período (ex.: Madrugada)" maxlength="30" required>
-      <label class="cor">Cor <input type="color" id="cor-periodo" value="#2f9e8f"></label>
-      <button class="principal">Adicionar</button>
-    </form>
-    <button id="restaurar-periodos">Restaurar períodos padrão</button>
-    <button data-fechar>Fechar</button>
-  </dialog>
-
-  <dialog id="janela-metas">
-    <h3>Metas</h3>
-    <div class="abas">
-      <button data-aba="semana">Semana</button>
-      <button data-aba="mes">Mês</button>
-      <button data-aba="ano">Ano</button>
-    </div>
-    <div class="mes">
-      <button id="meta-anterior" aria-label="Período anterior">‹</button>
-      <h4 id="nome-meta"></h4>
-      <button id="meta-proximo" aria-label="Próximo período">›</button>
-    </div>
-    <ul id="lista-metas"></ul>
-    <form id="form-meta">
-      <input id="nova-meta" placeholder="Nova meta (ex.: ler um livro)" maxlength="60" required>
-      <label>Quantas vezes? <input type="number" id="alvo-meta" min="1" value="1"></label>
-      <button class="principal">Adicionar meta</button>
-    </form>
-    <button data-fechar>Fechar</button>
-  </dialog>
-
-  <footer id="versao"></footer>
-
-  <script src="app.js?v=28"></script>
-  <script src="tema.js?v=28"></script>
+<option value="nunca">Não repete (tarefa única)</option>
+<option value="diaria">Todos os dias</option>
+<option value="semanal">Em dias da semana</option>
+<option value="intervalo">A cada X dias</option>
+</select>
+</label>
+        <fieldset id="campo-dias">
+<legend>Quais dias?</legend>
+<label><input name="dia" type="checkbox" value="1"/> Seg</label>
+<label><input name="dia" type="checkbox" value="2"/> Ter</label>
+<label><input name="dia" type="checkbox" value="3"/> Qua</label>
+<label><input name="dia" type="checkbox" value="4"/> Qui</label>
+<label><input name="dia" type="checkbox" value="5"/> Sex</label>
+<label><input name="dia" type="checkbox" value="6"/> Sáb</label>
+<label><input name="dia" type="checkbox" value="0"/> Dom</label>
+</fieldset>
+        <label id="campo-intervalo">A cada quantos dias? <input id="intervalo" min="1" type="number" value="3"/></label>
+        <label>Período
+        <select id="periodo"></select>
+</label>
+        <div class="horarios">
+<label>Hora inicial <input id="hora" type="time"/></label>
+<label>Hora final <input id="fim" type="time"/></label>
+</div></div>
+      <div class="passo" data-passo="3">
+        <label>Nota (só para este dia) <textarea id="nota" rows="2"></textarea></label>
+        <label class="marcar" id="campo-cronometro"><input id="cronometro" type="checkbox"/> Marcar o tempo gasto</label>
+        <label hidden="" id="campo-meta">Meta em minutos (opcional) <input id="meta" min="1" type="number"/><small id="meta-em-horas"></small></label></div>
+<div class="botoes">
+<button id="voltar" type="button">Voltar</button>
+<button class="principal" id="avancar" type="button">Próximo</button>
+<button class="principal" id="salvar">Salvar</button>
+</div>
+<div class="botoes secundarios">
+<button id="salvar-agora">Salvar agora</button>
+<button id="cancelar" type="button">Cancelar</button>
+</div>
+</form>
+</dialog>
+<!-- Janela de cores: cada seletor muda uma parte do app -->
+<dialog id="janela-cores">
+<h3>Cores do modo <span id="nome-tema"></span></h3>
+<label class="cor">Fundo <input data-cor="fundo" type="color"/></label>
+<label class="cor">Cartões <input data-cor="cartao" type="color"/></label>
+<label class="cor">Texto <input data-cor="texto" type="color"/></label>
+<label class="cor">Destaque <input data-cor="destaque" type="color"/></label>
+<button id="padrao">Restaurar padrão</button>
+<button class="principal" id="fechar-cores">Fechar</button>
+</dialog>
+<dialog id="janela-categorias">
+<h3>Categorias</h3>
+<ul id="lista-categorias"></ul>
+<form id="form-categoria">
+<input id="nova-categoria" maxlength="30" placeholder="Nova categoria" required=""/>
+<button class="principal">Adicionar</button>
+</form>
+<button id="restaurar-categorias">Restaurar categorias padrão</button>
+<button data-fechar="">Fechar</button>
+</dialog>
+<dialog id="janela-todas">
+<h3>Todas as tarefas</h3>
+<h4>Recorrentes</h4>
+<ul id="lista-recorrentes"></ul>
+<h4>Únicas</h4>
+<ul id="lista-unicas"></ul>
+<button data-fechar="">Fechar</button>
+</dialog>
+<dialog id="janela-tempo">
+<form id="form-tempo" method="dialog">
+<h3>Quanto tempo você fez?</h3>
+<label>Horas <input id="horas" min="0" type="number"/></label>
+<label>Minutos <input id="minutos" min="0" type="number"/></label>
+<button class="principal">Salvar</button>
+<button data-fechar="" type="button">Cancelar</button>
+</form>
+</dialog>
+<nav class="barra">
+<button data-icone="mais" id="nova">Nova tarefa</button>
+</nav>
+<!-- Barra lateral: atalhos e resumo -->
+<div class="fundo-lateral" hidden="" id="fundo-lateral"></div>
+<aside class="lateral" id="lateral">
+<h2>Minha Rotina</h2>
+<button data-icone="calendario" id="ir-hoje">Hoje</button>
+<button data-icone="lista" id="abrir-todas">Todas as tarefas</button>
+<button data-icone="etiqueta" id="abrir-categorias">Categorias</button>
+<button data-icone="relogio" id="abrir-periodos">Períodos</button>
+<button data-icone="cores" id="abrir-cores">Cores</button>
+<h3>Resumo</h3>
+<dl id="numeros"></dl>
+<h3>Metas</h3>
+<div id="resumo-metas"></div>
+</aside>
+<!-- Confirmações e avisos do próprio app -->
+<dialog id="janela-aviso">
+<h3 id="aviso-titulo"></h3>
+<p id="aviso-texto"></p>
+<input id="aviso-campo"/>
+<input aria-label="Cor" id="aviso-cor" type="color"/>
+<input aria-label="Quantas vezes" id="aviso-numero" min="1" type="number"/>
+<textarea aria-label="Motivo" id="aviso-nota" placeholder="Motivo (opcional)" rows="3"></textarea>
+<button class="principal" id="aviso-sim"></button>
+<button id="aviso-nao">Cancelar</button>
+</dialog>
+<dialog id="janela-periodos">
+<h3>Períodos</h3>
+<ul id="lista-periodos"></ul>
+<form id="form-periodo">
+<input id="novo-periodo" maxlength="30" placeholder="Novo período (ex.: Madrugada)" required=""/>
+<label class="cor">Cor <input id="cor-periodo" type="color" value="#2f9e8f"/></label>
+<button class="principal">Adicionar</button>
+</form>
+<button id="restaurar-periodos">Restaurar períodos padrão</button>
+<button data-fechar="">Fechar</button>
+</dialog>
+<dialog id="janela-metas">
+<h3>Metas</h3>
+<div class="abas">
+<button data-aba="semana">Semana</button>
+<button data-aba="mes">Mês</button>
+<button data-aba="ano">Ano</button>
+</div>
+<div class="mes">
+<button aria-label="Período anterior" id="meta-anterior">‹</button>
+<h4 id="nome-meta"></h4>
+<button aria-label="Próximo período" id="meta-proximo">›</button>
+</div>
+<ul id="lista-metas"></ul>
+<form id="form-meta">
+<input id="nova-meta" maxlength="60" placeholder="Nova meta (ex.: ler um livro)" required=""/>
+<label>Quantas vezes? <input id="alvo-meta" min="1" type="number" value="1"/></label>
+<button class="principal">Adicionar meta</button>
+</form>
+<button data-fechar="">Fechar</button>
+</dialog>
+<footer id="versao"></footer>
+<script src="app.js?v=29"></script>
+<script src="tema.js?v=29"></script>
 </body>
 </html>

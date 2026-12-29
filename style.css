@@ -180,3 +180,12 @@ section li.falhou { background: #e5484d1a; }
 .falhou .feito { background: #d93d42; border-color: #d93d42; color: #fff; }
 .falhou .nome { opacity: .7; }
 .evitando .feito { border-style: dotted; }
+
+/* Formulário em 3 passos */
+.etapas button { font-size: 13px; padding: 8px 4px; }
+.passo { min-height: 290px; }
+.botoes { display: flex; gap: 8px; }
+.botoes #voltar { margin-top: 4px; background: var(--fundo); }
+.botoes .principal { flex: 1; }
+.secundarios button { flex: 1; margin-top: 4px; background: none; opacity: .75; }
+.secundarios #cancelar { margin-top: 4px; background: none; }

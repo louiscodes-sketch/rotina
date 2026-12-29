@@ -1061,10 +1061,57 @@ function abrirFormulario(tarefa) {
       });
     }
   }
-  document.querySelector("#formulario .principal").textContent = tarefa ? "Salvar alterações" : "Salvar";
+  el("titulo-form").textContent = tarefa ? "Editar tarefa" : "Nova tarefa";
+  el("salvar").textContent = tarefa ? "Salvar alterações" : "Salvar";
+  mostrarPasso(1);
   mostrarCampos();
   el("janela").showModal(); // abre a janela
 }
+
+// ===== FORMULÁRIO EM PASSOS =====
+let passoAtual = 1;
+
+function mostrarPasso(n) {
+  passoAtual = n;
+  document.querySelectorAll(".passo").forEach(function (d) { d.hidden = d.dataset.passo !== String(n); });
+  document.querySelectorAll("[data-ir]").forEach(function (b) { b.classList.toggle("ativa", b.dataset.ir === String(n)); });
+  el("voltar").hidden = n === 1;
+  el("avancar").hidden = n === 3;
+  el("salvar").hidden = n !== 3;
+  el("salvar-agora").hidden = n === 3;
+}
+
+// Confere os campos de um passo; se faltar algo, mostra onde
+function passoValido(n) {
+  const campos = document.querySelectorAll('[data-passo="' + n + '"] input, [data-passo="' + n + '"] textarea');
+  for (const campo of campos) {
+    if (!campo.checkValidity()) {
+      mostrarPasso(n);
+      campo.reportValidity(); // o balãozinho "preencha este campo"
+      return false;
+    }
+  }
+  return true;
+}
+
+// Para avançar, o passo atual precisa estar certo
+function irPara(n) {
+  if (n > passoAtual && !passoValido(passoAtual)) return;
+  mostrarPasso(n);
+}
+
+el("avancar").addEventListener("click", function () { irPara(passoAtual + 1); });
+el("voltar").addEventListener("click", function () { irPara(passoAtual - 1); });
+document.querySelectorAll("[data-ir]").forEach(function (b) {
+  b.addEventListener("click", function () { irPara(Number(b.dataset.ir)); });
+});
+// Enter avança para o próximo passo em vez de salvar
+el("formulario").addEventListener("keydown", function (evento) {
+  if (evento.key === "Enter" && evento.target.tagName === "INPUT" && passoAtual < 3) {
+    evento.preventDefault();
+    irPara(passoAtual + 1);
+  }
+});
 
 el("nova").addEventListener("click", function () {
   abrirFormulario(null);
@@ -1107,6 +1154,10 @@ el("data").addEventListener("change", function () {
 });
 
 el("formulario").addEventListener("submit", function (evento) {
+  if (![1, 2, 3].every(passoValido)) { // confere os três passos
+    evento.preventDefault();
+    return;
+  }
   const data = el("data").value;
 
   // Junta os dias marcados; se nenhum, usa o dia da semana da data
@@ -1142,6 +1193,7 @@ el("formulario").addEventListener("submit", function (evento) {
   };
   if (!aconteceEm(nova, diaDaNota(nova))) { // nenhum dia no intervalo
     evento.preventDefault(); // mantém o formulário aberto
+    mostrarPasso(2);
     abrirAviso({ titulo: "Nenhum dia cai nesse intervalo", texto: "Confira os dias escolhidos e a data de término." });
     return;
   }
@@ -1348,4 +1400,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 28";
+el("versao").textContent = "versão 29";
