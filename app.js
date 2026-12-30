@@ -231,6 +231,9 @@ function menuDeOpcoes(rotulo, aoEditar, aoExcluir) {
     const estavaFechado = menu.hidden;
     fecharMenus();
     menu.hidden = !estavaFechado;
+    menu.classList.remove("acima");
+    // Se o menu passar da parte visível (ou ficar atrás da barra), abre para cima
+    if (!menu.hidden && menu.getBoundingClientRect().bottom > window.innerHeight - 90) menu.classList.add("acima");
   });
 
   const acoes = document.createElement("div");
@@ -431,6 +434,7 @@ function desenharTarefas() {
     }
     emEtiquetas(categoria);
     if (tarefa.prioridade) categoria.firstChild.className = "chip-" + tarefa.prioridade;
+    item.dataset.id = tarefa.id;
     item.append(feito, texto, acoes);
     (el("p-" + tarefa.periodo) || el("p-" + periodos[0].id)).append(item); // lista do período certo
   });
@@ -1375,6 +1379,11 @@ el("formulario").addEventListener("submit", function (evento) {
   else delete salva.notas[diaEscolhido];
   salvar();
   desenharTela();
+  // Rola a tela até a tarefa salva, para ela aparecer inteira
+  setTimeout(function () {
+    const linha = document.querySelector('section li[data-id="' + salva.id + '"]');
+    if (linha) linha.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, 100);
 });
 
 // Coloca as categorias na lista suspensa do formulário
@@ -1554,4 +1563,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 30";
+el("versao").textContent = "versão 31";

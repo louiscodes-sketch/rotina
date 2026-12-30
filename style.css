@@ -212,3 +212,6 @@ section li.falhou { background: #e5484d1a; }
 .legenda .s-parcial::before { background: #30a46c45; }
 .legenda .s-pulado::before { background: #f0a400; }
 .legenda .s-nao::before { background: #e5484d; }
+
+/* Menu abre para cima quando está no fim da tela */
+.menu.acima { top: auto; bottom: 0; }
