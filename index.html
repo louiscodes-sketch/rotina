@@ -6,7 +6,7 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Minha Rotina</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="style.css?v=29" rel="stylesheet"/>
+<link href="style.css?v=30" rel="stylesheet"/>
 </head>
 <body>
 <header>
@@ -155,6 +155,7 @@
 <h2>Minha Rotina</h2>
 <button data-icone="calendario" id="ir-hoje">Hoje</button>
 <button data-icone="lista" id="abrir-todas">Todas as tarefas</button>
+    <button id="abrir-estatisticas" data-icone="barras">Estatísticas</button>
 <button data-icone="etiqueta" id="abrir-categorias">Categorias</button>
 <button data-icone="relogio" id="abrir-periodos">Períodos</button>
 <button data-icone="cores" id="abrir-cores">Cores</button>
@@ -205,8 +206,29 @@
 </form>
 <button data-fechar="">Fechar</button>
 </dialog>
-<footer id="versao"></footer>
-<script src="app.js?v=29"></script>
-<script src="tema.js?v=29"></script>
+<dialog id="janela-estatisticas">
+    <h3>Estatísticas</h3>
+    <select id="habito" aria-label="Hábito"></select>
+    <p id="sem-habito">Crie uma tarefa que se repete para ver as estatísticas.</p>
+    <div id="conteudo-estatisticas">
+      <div class="numeros-habito" id="numeros-habito"></div>
+      <div class="mes">
+        <button id="est-anterior" aria-label="Mês anterior">‹</button>
+        <h4 id="est-mes"></h4>
+        <button id="est-proximo" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="grade"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+      <div class="grade" id="est-calendario"></div>
+      <p id="est-detalhe">Toque em um dia para ver os detalhes.</p>
+      <div class="legenda">
+        <span class="s-feito">Feito</span><span class="s-depois">Feito depois</span><span class="s-parcial">Parcial</span><span class="s-pulado">Pulado</span><span class="s-nao">Não feito</span>
+      </div>
+    </div>
+    <button data-fechar>Fechar</button>
+  </dialog>
+
+  <footer id="versao"></footer>
+<script src="app.js?v=30"></script>
+<script src="tema.js?v=30"></script>
 </body>
 </html>

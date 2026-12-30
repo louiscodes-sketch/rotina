@@ -258,6 +258,12 @@ function criarMenu(tarefa, noDia) {
     });
   });
   if (noDia) { // na tela do dia, o menu também pula a tarefa
+    if (textoRepeticao(tarefa)) {
+      const estatisticas = document.createElement("button");
+      estatisticas.textContent = "Estatísticas";
+      estatisticas.addEventListener("click", function () { abrirEstatisticas(tarefa.id); });
+      acoes.querySelector(".menu").prepend(estatisticas);
+    }
     const registrada = falhaMarcada(tarefa, diaEscolhido);
     const falhar = document.createElement("button");
     falhar.textContent = registrada ? "Desfazer falha" : "Falhar";
@@ -562,6 +568,7 @@ const ICONES = {
   calendario: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4",
   lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
   etiqueta: "M4 12V4h8l8 8-8 8zM8 8h.01",
+  barras: "M4 20v-9M10 20V4M16 20v-6M21 20H3",
   relogio: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2",
   cores: "M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.500 6-11 6-11z"
 };
@@ -1068,6 +1075,153 @@ function abrirFormulario(tarefa) {
   el("janela").showModal(); // abre a janela
 }
 
+// ===== ESTATÍSTICAS DOS HÁBITOS (tarefas que se repetem) =====
+let habitoAtual = null;          // id do hábito mostrado
+let mesEstatistica = new Date();
+
+// Como foi uma data marcada do hábito
+function situacaoDoDia(t, data) {
+  if (foiPulada(t, data)) return "pulado";
+  if (falhou(t, data)) return "nao";
+  if (estaFeita(t, data)) return "feito";
+  if (data === ocorrencia(t, paraTexto(new Date()))) return "pendente"; // ainda dá tempo
+  const registro = (t.feitas || {})[data];
+  const parte = typeof registro === "number" ? registro : (registro || []).length;
+  return parte > 0 ? "parcial" : "nao";
+}
+
+// Todas as datas marcadas, do início até hoje
+function historico(t) {
+  const hojeTexto = paraTexto(new Date());
+  const lista = [];
+  const d = new Date(t.data + "T00:00");
+  while (paraTexto(d) <= hojeTexto) {
+    const data = paraTexto(d);
+    if (programada(t, data)) {
+      const situacao = situacaoDoDia(t, data);
+      const registro = (t.feitas || {})[data];
+      let vezes = situacao === "feito" ? 1 : 0;
+      if (t.tipo === "vezes") vezes = typeof registro === "number" ? registro : (situacao === "feito" ? t.vezes : 0);
+      const quando = situacao === "feito" ? (t.resolvidas || {})[data] || data : data; // dia em que foi feito
+      lista.push({ data: data, situacao: situacao, quando: quando, vezes: vezes });
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return lista;
+}
+
+// Pulado e pendente não somam nem quebram a sequência
+function sequencias(lista) {
+  let atual = 0;
+  let maior = 0;
+  lista.forEach(function (x) {
+    if (x.situacao === "feito") atual++;
+    else if (x.situacao === "nao" || x.situacao === "parcial") atual = 0;
+    maior = Math.max(maior, atual);
+  });
+  return { atual: atual, maior: maior };
+}
+
+// Quantas vezes nos últimos "dias" (0 = desde o começo)
+function vezesDesde(lista, dias) {
+  const inicio = new Date();
+  inicio.setDate(inicio.getDate() - dias + 1);
+  const corte = dias ? paraTexto(inicio) : "";
+  return lista.reduce(function (soma, x) { return soma + (x.quando >= corte ? x.vezes : 0); }, 0);
+}
+
+function desenharEstatisticas() {
+  const habitos = tarefas.filter(function (t) { return textoRepeticao(t); });
+  el("sem-habito").hidden = habitos.length > 0;
+  el("habito").hidden = el("conteudo-estatisticas").hidden = habitos.length === 0;
+  if (!habitos.length) return;
+
+  const t = habitos.find(function (x) { return x.id === habitoAtual; }) || habitos[0];
+  habitoAtual = t.id;
+  el("habito").innerHTML = "";
+  habitos.forEach(function (x) { el("habito").append(new Option(x.titulo, x.id)); });
+  el("habito").value = t.id;
+
+  const lista = historico(t);
+  const seq = sequencias(lista);
+  el("numeros-habito").innerHTML = "";
+  [["Sequência atual", seq.atual], ["Maior sequência", seq.maior], ["Últimos 7 dias", vezesDesde(lista, 7)],
+   ["Últimos 30 dias", vezesDesde(lista, 30)], ["Últimos 365 dias", vezesDesde(lista, 365)], ["Total", vezesDesde(lista, 0)]
+  ].forEach(function (par) {
+    const caixa = document.createElement("div");
+    const numero = document.createElement("b");
+    const nome = document.createElement("span");
+    numero.textContent = par[1];
+    nome.textContent = par[0];
+    caixa.append(numero, nome);
+    el("numeros-habito").append(caixa);
+  });
+
+  // Monta a marcação de cada dia
+  const dias = {};
+  lista.forEach(function (x) {
+    const nomes = { feito: "Feito", pulado: "Pulado", nao: "Não feito", parcial: "Parcial", pendente: "Ainda pendente" };
+    let texto = nomes[x.situacao];
+    const motivo = ((x.situacao === "pulado" ? t.puladas : t.falhas) || {})[x.data];
+    if (motivo && (x.situacao === "pulado" || x.situacao === "nao")) texto += ". Motivo: " + motivo;
+    if (x.quando !== x.data) { // feito com atraso: marca os dois dias
+      dias[x.data] = { classe: "depois", texto: "Feito depois, em " + diaMes(x.quando), vezes: 0 };
+      dias[x.quando] = { classe: "feito", texto: "Feito o de " + diaMes(x.data), vezes: x.vezes };
+    } else {
+      dias[x.data] = { classe: x.situacao, texto: texto, vezes: x.vezes };
+    }
+  });
+
+  // Calendário do mês
+  const ano = mesEstatistica.getFullYear();
+  const mes = mesEstatistica.getMonth();
+  el("est-mes").textContent = mesEstatistica.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  el("est-calendario").innerHTML = "";
+  for (let i = 0; i < (new Date(ano, mes, 1).getDay() + 6) % 7; i++) {
+    el("est-calendario").append(document.createElement("i"));
+  }
+  for (let n = 1; n <= new Date(ano, mes + 1, 0).getDate(); n++) {
+    const data = paraTexto(new Date(ano, mes, n));
+    const info = dias[data];
+    const botao = document.createElement("button");
+    botao.textContent = n;
+    if (info) botao.className = "s-" + info.classe;
+    if (info && t.tipo === "vezes" && info.vezes) {
+      const conta = document.createElement("em");
+      conta.textContent = info.vezes + "x";
+      botao.append(conta);
+    }
+    botao.addEventListener("click", function () {
+      el("est-detalhe").textContent = diaMes(data) + ": " +
+        (info ? info.texto + (info.vezes > 1 ? " (" + info.vezes + " vezes)" : "") : "sem registro");
+    });
+    el("est-calendario").append(botao);
+  }
+}
+
+function abrirEstatisticas(id) {
+  habitoAtual = id;
+  mesEstatistica = new Date();
+  mesEstatistica.setDate(1);
+  el("est-detalhe").textContent = "Toque em um dia para ver os detalhes.";
+  desenharEstatisticas();
+  el("janela-estatisticas").showModal();
+}
+
+el("abrir-estatisticas").addEventListener("click", function () { abrirEstatisticas(habitoAtual); });
+el("habito").addEventListener("change", function () {
+  habitoAtual = Number(el("habito").value);
+  desenharEstatisticas();
+});
+el("est-anterior").addEventListener("click", function () {
+  mesEstatistica.setMonth(mesEstatistica.getMonth() - 1, 1);
+  desenharEstatisticas();
+});
+el("est-proximo").addEventListener("click", function () {
+  mesEstatistica.setMonth(mesEstatistica.getMonth() + 1, 1);
+  desenharEstatisticas();
+});
+
 // ===== FORMULÁRIO EM PASSOS =====
 let passoAtual = 1;
 
@@ -1400,4 +1554,4 @@ document.addEventListener("visibilitychange", function () {
 desenharTela(); // desenha tudo quando o app abre
 
 // Se aparecer no rodapé, o app.js novo está funcionando
-el("versao").textContent = "versão 29";
+el("versao").textContent = "versão 30";

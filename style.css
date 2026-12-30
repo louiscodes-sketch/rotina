@@ -189,3 +189,26 @@ section li.falhou { background: #e5484d1a; }
 .botoes .principal { flex: 1; }
 .secundarios button { flex: 1; margin-top: 4px; background: none; opacity: .75; }
 .secundarios #cancelar { margin-top: 4px; background: none; }
+
+/* Estatísticas */
+#habito { margin-bottom: 4px; font-weight: 700; }
+.numeros-habito { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.numeros-habito div { padding: 10px 4px; border-radius: 14px; background: var(--fundo); text-align: center; }
+.numeros-habito b { display: block; font-size: 22px; }
+.numeros-habito span { display: block; font-size: 11px; opacity: .7; }
+#est-mes::first-letter { text-transform: uppercase; }
+.grade button em { display: block; font-size: 9px; font-style: normal; line-height: 1; }
+.grade button.s-feito { background: #30a46c; color: #fff; }
+.grade button.s-depois { border-color: #30a46c; }
+.grade button.s-parcial { background: #30a46c45; }
+.grade button.s-pulado { background: #f0a40055; }
+.grade button.s-nao { background: #e5484d; color: #fff; }
+.grade button.s-pendente { border: 2px dashed var(--destaque); }
+#est-detalhe { min-height: 20px; margin: 10px 0; font-size: 14px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
+.legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; }
+.legenda .s-feito::before { background: #30a46c; }
+.legenda .s-depois::before { width: 6px; height: 6px; border: 2px solid #30a46c; }
+.legenda .s-parcial::before { background: #30a46c45; }
+.legenda .s-pulado::before { background: #f0a400; }
+.legenda .s-nao::before { background: #e5484d; }
